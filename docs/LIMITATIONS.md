@@ -1,11 +1,11 @@
-# Kitchen Rush — known limitations
+# ChowBench — known limitations
 
 Honest accounting of what the benchmark does and doesn't measure. The biggest one first, because
 it's the question everyone asks.
 
 ## 1. RP standardizes speed — it does NOT credit a genuinely faster model
 
-Kitchen Rush is real-time: deliberation costs game-time, so we **must** convert a model's tokens
+ChowBench is real-time: deliberation costs game-time, so we **must** convert a model's tokens
 into seconds to run the world clock. The reproducible track (RP, the ranked headline) does this
 with a **single shared latency model** for every model:
 
@@ -52,7 +52,7 @@ reproducibility RP is protecting.
 AA faces the same underlying fact (speed varies by endpoint) and resolves it differently — and the
 difference is instructive:
 
-| | Artificial Analysis | Kitchen Rush |
+| | Artificial Analysis | ChowBench |
 |---|---|---|
 | Is latency *inside* the task? | **No** — quality tasks are untimed | **Yes** — deliberation costs game-time (the whole point) |
 | Speed measurement | **Real, per provider/endpoint**, measured continuously | RP: **standardized** single β (reproducible); RT: measured (diagnostic) |

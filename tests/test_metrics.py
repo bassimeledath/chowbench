@@ -1,11 +1,11 @@
 """KR headline (null->reference), Pass^k, and aggregate diagnostics (METHODOLOGY §1)."""
 
-from kitchenrush import procgen
-from kitchenrush.baselines import NullAgent, RandomAgent
-from kitchenrush.metrics import aggregate, episode_metrics, percentile
-from kitchenrush.oracle import null_score
-from kitchenrush.report import EpisodeResult
-from kitchenrush.runner import run_episode, run_suite
+from chowbench import procgen
+from chowbench.baselines import NullAgent, RandomAgent
+from chowbench.metrics import aggregate, episode_metrics, percentile
+from chowbench.oracle import null_score
+from chowbench.report import EpisodeResult
+from chowbench.runner import run_episode, run_suite
 
 
 def test_percentile():

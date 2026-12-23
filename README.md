@@ -1,125 +1,128 @@
-<img src="assets/kitchen-rush-logo.png" alt="Kitchen Rush" width="420">
+<img src="assets/chowbench-logo.png" alt="ChowBench" width="360">
 
-**An agent tool-calling benchmark where speed matters as much as intelligence.**
+**How complex a job can an AI agent reliably finish, and what does it cost?**
 
-<p>
-  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue.svg"></a>
-  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-blue.svg">
-</p>
+ChowBench puts one AI agent in charge of a kitchen. It uses tools to prepare dishes, juggles orders as they arrive and decides what can wait. Serve 15 orders perfectly and miss the 16th by a second, and the whole kitchen fails.
 
-<p align="center">
-  <img src="docs/assets/duel_b1.gif" width="85%"
-       alt="claude-sonnet-4.6 and gpt-5.4-mini (low reasoning) racing the same kitchen at a 1-second latency budget">
-</p>
+[Results](#results) · [Game and rules](#game-and-rules) · [Calibration](#calibration) · [Try it](#try-it) · [Submit results](#submit-results) · [Contribute](#contribute)
 
-## Why this exists
+## Results
 
-Most tool-calling benchmarks check *whether* a model makes the right calls — and the world
-politely waits while it thinks. But if you're building a voice assistant or anything realtime,
-you care about two things at once: does the model do the right thing, **and does it do it fast
-enough?**
+We ran **16 models across 960 games**. At each level, every model played the same 15 kitchens once. One missed order ends the game.
 
-Kitchen Rush measures both at once with one rule: **the time a model spends thinking is charged
-to the game clock before its actions execute.** While the model deliberates, food keeps cooking,
-food burns, and order deadlines slip away. Speed and accuracy aren't two charts you squint at —
-they're one score.
+[![ChowBench results for 16 models across four levels. Opus 5.6 had the highest Level 4 win rate at 53%. DeepSeek V4.1 Flash had the lowest cost per win at every level.](assets/chowbench-results.png)](assets/chowbench-results.png)
 
-## How it works
+[Results CSV with 95% Wilson intervals](docs/chowbench-results.csv) · [Model settings](docs/v4/full-clear-roster.json) · [Replays](ui/buttercup/README.md)
 
-The model plays a chef in an [Overcooked](https://github.com/HumanCompatibleAI/overcooked_ai)-style
-kitchen. Orders stream in (burgers, soups, ramen…), and the model fulfils them with ordinary
-function calls — `collect`, `chop`, `cook`, `plate`, `serve` — racing deadlines, burn timers,
-and a combo bonus for consecutive successful dishes. Three changes from Overcooked:
+- **Win rate** = games in which every order was served on time ÷ games played.
+- **Cost per win** = total API spend on wins and losses ÷ wins. A dash means the model never won at that level.
 
-1. **Latency is the game.** Thinking time is charged to the shared clock, then actions execute.
-   A model can chain several calls in one response and pay the latency once.
-2. **The chef walks itself.** Travel happens automatically inside each action. What's tested is
-   choosing the right action sequence under time pressure, not video-game reflexes.
-3. **Deterministic.** The same seed and action sequence reproduce the same episode exactly, and
-   every run replays in a browser viewer.
+Read the two together. On Level 4, DeepSeek V4.1 Flash cost 37¢ per win and Claude Opus 5.6 cost $1.49. Flash won 7% of games and Opus won 53%. On Level 2, GPT-6.2 Sol and Gemini 4 Neon both won every game, so the cost difference is easier to interpret. A win cost 83¢ with Sol and 43¢ with Neon.
 
-Every episode produces a single 0–100 score, **KR**. It's graded on a curve between two anchors:
-KR 0 means "no better than doing nothing," KR 100 means "matched a scripted reference chef that
-plays the same kitchen with zero latency." Worked example: if doing nothing finishes at −60, the
-reference chef at +140, and your model at +40, your model covered 100 of the 200 points between
-the anchors — KR 50. Average over many seeded kitchens for the leaderboard number
-([docs/METHODOLOGY.md](docs/METHODOLOGY.md) has the full formula).
+<details>
+<summary>Evaluation settings and limitations</summary>
 
-## The latency budget
+We requested medium reasoning for 13 models, high for both DeepSeek models, and the provider default for Nemotron. Effort labels vary across providers. Each response could contain up to 65,536 output tokens, including reasoning where applicable. The harness imposed no separate limit on the number of tool calls per response.
 
-Each kitchen is generated at a **latency budget** (`--latency-budget`, seconds per decision):
-deadlines are priced so a chef deciding in exactly that many seconds per move can finish every
-order, with roughly 50% headroom to spare. Decide faster than the budget and you bank slack;
-decide slower and orders start becoming unfinishable. Each budget gets its own leaderboard —
-results are never averaged together.
+The table includes 378 wins across 23,345 model responses. We counted charges for truncated replies, cache reads and writes, and all losing games. We excluded unscored infrastructure interruptions and reconciled their charges separately. The first missed order ends a game, so a fast failure can be cheap. Cost per win measures observed spend across this workload. It does not predict the cost of retrying a particular kitchen.
 
-In deployment terms: the winner at a 1-second budget is the pick when every decision must land
-in about a second (what a voice agent needs); a 5-second budget suits an interactive assistant
-that can afford a short burst of reasoning. The same model can rank very differently at the two
-budgets — that reordering is precisely what the benchmark is for.
+One win moves the rate by 6.7 percentage points. The [protocol](docs/v4/FULL_CLEAR.md) explains level selection, stopping rules and what the sample can support.
 
-## Leaderboard
+</details>
 
-Models are clocked on their own real, measured API latency: we sample each model's live serving
-speed, freeze it, and run the game on that clock. Slow in production, slow on the board.
+## Game and rules
 
-<p align="center">
-  <img src="docs/assets/calibrated_bar_b1.png" width="49%" alt="Board at 1-second latency budget">
-  <img src="docs/assets/calibrated_bar_b5.png" width="49%" alt="Board at 5-second latency budget">
-</p>
+The agent sees the menu, active orders and deadlines, its four hand slots, the appliances and the game clock. It receives text and tool schemas. Future orders, the level number and the reference solution are hidden.
 
-16 models · 12 seeds · snapshot **2026-07-10**. Bars are mean KR, whiskers are 95% confidence
-intervals; blue = tied for the lead. Full tables (including cost and per-model speed
-measurements): [leaderboard/results/calibrated_board.md](leaderboard/results/calibrated_board.md).
+Imagine a carrot that takes 42 seconds to cook. The dish is due at second 116. Picking up the carrot takes one second, plating takes two and serving takes one. Cooking must start by second **70**. The kitchen can already be lost while every individual tool call still looks valid.
 
-`claude-sonnet-4.6` leads both budgets (KR 36 at 1s, 55 at 5s); `glm-5.2` is runner-up at both,
-roughly 10× cheaper. Under 1-second pressure the fast, low-reasoning models hold the podium;
-give each decision five seconds and the reasoners climb. Same models, different budget,
-different winner.
+| Tool | Kitchen time | Effect |
+| --- | ---: | --- |
+| `collect` | 1 s | Pick up an ingredient for an active order. |
+| `chop` | 2 s | Prepare a held ingredient if the recipe requires it. |
+| `cook` | 1 s | Start cooking in a free appliance slot. The chef can do other work while it cooks. |
+| `collect_cooked` | 1 s | Pick up cooked food before it burns. This frees the appliance slot. |
+| `plate` | 2 s | Combine the exact prepared ingredients for an active recipe. Extra loose ingredients block plating. |
+| `serve` | 1 s | Deliver the matching dish. Finishing exactly on the deadline counts. |
+| `discard` | 1 s | Drop a held ingredient or dish. |
+| `wait` | 1–120 s | Advance time. A new order wakes the agent early. |
 
-One caveat: this board is clocked on dated, real-world API measurements, so it's a snapshot of
-that day rather than a reproducible artifact ([docs/LIMITATIONS.md](docs/LIMITATIONS.md)).
+**The clock pauses during inference.** Only executed actions advance kitchen time. Four hand slots fit the largest recipe. The agent can prepare food only for visible, unmatched orders.
+
+**A batch runs in sequence.** A model may return one or more tool calls in a reply. A new order, a burn, an invalid call or the end of the game cancels the remaining calls. Food becoming ready does not interrupt a batch. Trying to pick it up too early costs three seconds. Burnt food disappears. Either mistake can be recoverable.
+
+**The first missed order ends the game.** A kitchen also stops after 12 consecutive decisions without progress, or when the action or decision count reaches `max(160, 30 × orders)`. Successful waits count as progress.
+
+## Calibration
+
+Each scored level adds four orders. The optional, unscored L0 checks whether a model can execute a simple plan one order at a time. We selected stages 2, 4, 6 and 8 from [Phuc Nguyen’s generator](https://github.com/bassimeledath/chowbench/pull/5) to cover short jobs through sustained scheduling pressure.
+
+| Level | Stage | Orders | Waves × orders | Prep steps per dish | Pickup window | Delivery margin |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| L0 · unscored | 1 | 2 | 1 × 2 | 2 | 18 s | 32 s or serial rule |
+| L1 | 2 | 4 | 2 × 2 | 3 | 12 s | 26 s |
+| L2 | 4 | 8 | 4 × 2 | 5 | 6 s | 15 s |
+| L3 | 6 | 12 | 4 × 3 | 5 | 4 s | 10 s |
+| L4 | 8 | 16 | 4 × 4 | 5 | 3 s | 6 s |
+
+Prep counts chopping and cooking operations. The pickup window runs from ready to burnt. The delivery margin is added to each delivery time in a reference schedule. L0 also allows at least 15 seconds beyond each delivery in a serial solution.
+
+**Can every kitchen be solved?** We checked all 60 scored kitchens. We replayed a valid solution, then verified that a solver using only the information available during play could finish under the final rules. Every kitchen had a solution using one call at a time. Batching is optional. The checks select for kitchens this solver can handle.
+
+<details>
+<summary>How the generator scales difficulty and what it guarantees</summary>
+
+For stage `j`, the generator sets the following parameters.
+
+```text
+Orders              N = 2j
+Prep steps per dish   = min(j, 4) + 1
+Time pressure       P = (j − 1) / (j + 1.6)
+Appliance scarcity  R = 0.88 × (j − 1) / (j + 2)
+```
+
+The two pressures rise smoothly and map to discrete times and appliance counts. Each ingredient takes one second to collect. Each prep step takes two seconds of chef time (a chop or a start and a pickup). Plating and serving take three seconds. With 2–4 ingredients per dish, the bounds on mandatory work are **18–22, 44–52, 120–136, 180–204 and 240–272 seconds** from L0 to L4.
+
+These ranges never overlap. More hands-on work is guaranteed. A particular model’s failure rate need not increase at every step. Menus, capacities and orders can change across levels.
+
+</details>
 
 ## Try it
 
-Watch a game in the browser (scripted chef, no model calls):
+Generate and verify one L1 kitchen locally from the repository root. This uses Python 3.12 and the local solver. No API key or model call is needed.
 
-```bash
-pip install -e .                          # the core has zero dependencies
-kitchenrush replay --oracle --tier easy --seed 0       # writes ui/replays/easy_seed0.json
-cd ui && python3 -m http.server 8000                   # then open http://localhost:8000
-# ...or race up to 4 models side-by-side on one clock: ?replays=a.json,b.json (see ui/README.md)
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[v4]' 'ortools==9.15.6755'
+PYTHONPATH=scripts python - <<'PY'
+from chowbench.v4.generator import generate_level_kitchen
+from chowbench.v4.schema import CLEAR_LEVELS, CLEAR_VERSION
+from full_clear_campaign import check_kitchen
+
+level = "L1"
+kitchen, solution = generate_level_kitchen(CLEAR_LEVELS[level], 42, config_version=CLEAR_VERSION)
+check_kitchen(kitchen, solution, level)
+print(f"{level} verified: {len(kitchen.orders)} orders")
+PY
 ```
 
-Benchmark a real model:
+Expected output is `L1 verified: 4 orders`. Change `level` to `L0`, `L2`, `L3` or `L4` to try another workload.
 
-```bash
-pip install -e '.[providers]'
-kitchenrush bench --model anthropic:claude-sonnet-4-6 --tier medium --latency-budget 1
-```
+For a larger offline rehearsal, see the [full-clear harness](docs/v4/FULL_CLEAR.md#offline-commands). To test changes, install `pytest` and run `python -m pytest -q tests/test_v4_full_clear.py`. The `chowbench` CLI runs the earlier v1 benchmark.
 
-Any LiteLLM-routable model works via `provider:model`. Other CLI commands (`run`, `bench`,
-`replay`, `seeds`, `calibrate`) and custom-client support are covered in the docs below.
+## Submit results
 
-## Learn more
+[Open a results issue](https://github.com/bassimeledath/chowbench/issues/new) or a pull request for manual review. Include the following so another person can check the run.
 
-- [docs/METHODOLOGY.md](docs/METHODOLOGY.md) — scoring, statistics, and the latency-budget math
-- [docs/](docs) — ruleset, calibration evidence, limitations, and the submission guide
+1. Give the model ID, provider, reasoning setting, code revision, protocol ID and kitchen IDs or seeds.
+2. Report attempts, completions, total spend, exclusions and both metrics **for each level**. Include failed attempts in spend and state how caching was billed.
+3. Link replayable, redacted tool calls, outcomes and usage records. Remove credentials, private model text and account identifiers.
 
-## Citation
+Label changes to prompts, batching, budgets, tools or retry policies as custom runs. A new sample of kitchens is a separate evaluation. Automated v4 leaderboard submission is not available.
 
-If you use Kitchen Rush in your work, please cite it (machine-readable copy in
-[CITATION.cff](CITATION.cff)):
+## Contribute
 
-```bibtex
-@software{kitchenrush2026,
-  author = {Eledath, Bassim},
-  title  = {Kitchen Rush: A Benchmark for Accurate and Fast Tool Calling},
-  url    = {https://github.com/bassimeledath/kitchen-rush},
-  year   = {2026}
-}
-```
+[Report a bug](https://github.com/bassimeledath/chowbench/issues/new) with a minimal seed and tool sequence, or open a pull request with an offline regression test. Flag changes that alter a kitchen, clock, prompt or scoring rule so reviewers can tell which results remain comparable.
 
-## License
-
-Apache-2.0. See [LICENSE](LICENSE).
+[Cite ChowBench](CITATION.cff) · [Apache 2.0](LICENSE) · [Archived v1](README.v1.md) · [Archived v2](README.v2.md) · [Full-clear protocol](docs/v4/FULL_CLEAR.md)

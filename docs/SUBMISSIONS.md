@@ -1,10 +1,10 @@
-# Submitting to the Kitchen Rush leaderboard
+# Submitting to the ChowBench leaderboard
 
 > **Draft.** The `submit`/`validate` CLI and CI auto-validation are not built yet (see
 > [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md)); this documents the intended contract so it can be
 > reviewed. Field definitions are authoritative in [`leaderboard/submission.schema.json`](../leaderboard/submission.schema.json).
 
-Kitchen Rush accepts two kinds of submissions, mirroring τ²-bench's standard-vs-custom split:
+ChowBench accepts two kinds of submissions, mirroring τ²-bench's standard-vs-custom split:
 
 - **`standard`** — an off-the-shelf model run with the **official harness** (the default system
   prompt, the official tool schemas, the pinned ruleset, the frozen seed split). This is the
@@ -20,18 +20,18 @@ endpoints can be submitted but are labelled unverified.
 
 1. **Run** the official split (all seeds, ≥4 trials, one configuration), per latency budget:
    ```bash
-   kitchenrush bench --model <provider:model> --tier medium --latency-budget 5 \
+   chowbench bench --model <provider:model> --tier medium --latency-budget 5 \
        --seeds 50 --trials 4 --track rp --json > runs/<id>.json
    ```
    Repeat for the budgets/tiers the board ranks (e.g. `--latency-budget 1|5|20` × `medium|hard`).
 2. **Prepare** a submission file (one JSON, schema-validated):
    ```bash
-   kitchenrush submit prepare --run runs/<id> --meta meta.toml \
+   chowbench submit prepare --run runs/<id> --meta meta.toml \
        --out leaderboard/submissions/<org>_<model>_<date>.json     # (CLI: coming)
    ```
 3. **Validate** locally (the same checks CI runs):
    ```bash
-   kitchenrush validate --submission leaderboard/submissions/<...>.json   # (CLI: coming)
+   chowbench validate --submission leaderboard/submissions/<...>.json   # (CLI: coming)
    ```
 4. **Open a PR** adding your `submissions/<...>.json` and a line in `leaderboard/manifest.json`,
    with a link to your trajectory artifacts (hosted externally; hashes recorded in the submission).

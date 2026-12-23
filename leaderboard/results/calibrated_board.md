@@ -1,4 +1,4 @@
-# Kitchen Rush — calibrated real-speed board
+# ChowBench — calibrated real-speed board
 
 _Dated calibrated real-speed deployment snapshot — each model's game clock is its own measured serving speed (frozen). NOT a fully reproducible or provider-neutral benchmark; re-measuring on another day/endpoint/region can change results._
 

@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChowBench • Buttercup</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff4d9;color:#432c20;font:600 15px "Avenir Next",sans-serif}
+main{width:min(94%,900px,calc((100dvh - 176px)*1.16));min-width:min(94%,435px);margin:1.8vh auto}
+header,footer,nav{display:flex;align-items:center;gap:10px;justify-content:space-between}
+header{font-size:14px}strong{font:900 25px 'Arial Rounded MT Bold',sans-serif;letter-spacing:-1px}
+nav{margin:11px 0;gap:4px;display:grid;grid-template-columns:repeat(4,1fr)}
+a,button,select{border:1px solid #e6d2ad;color:inherit;border-radius:10px;padding:9px 4px;font:inherit;background:#fffaf0;text-align:center;cursor:pointer;text-decoration:none}
+a{font-size:clamp(12px,1.47vw,15px)}
+a[aria-current],button{background:#2b201f;color:#fff4d9;border-color:#2b201f}
+a:hover,button:hover{border-color:#bc5931}
+canvas{width:100%;height:auto;display:block;cursor:pointer;border-radius:18px;box-shadow:0 4px 0 #c38c55}
+[hidden]{display:none}
+footer{margin-top:14px}
+input{min-width:0;flex:1;accent-color:#117358;cursor:pointer}
+button{min-width:78px}
+@media(max-width:650px),(max-height:700px){nav{grid-template-columns:1fr 1fr}a{font-size:13px}header{font-size:12px}}
+</style></head><body><main>
+<header><strong>ChowBench</strong><span>Level 1 &nbsp; / &nbsp; Kitchen 01</span></header>
+<nav aria-label="Select a replay"><a href="#sol">GPT-6.2 Sol</a><a href="#opus">Claude Opus 5.5</a><a href="#neon">Gemini 4 Neon</a><a href="#flash">DeepSeek V4.1 Flash</a></nav>
+<canvas id="stage" hidden></canvas><canvas id="replay" width="960" height="828"></canvas>
+<footer><button id="play">Play</button><input type="range" id="seek" aria-label="Seek" value="0" min="0" step=".01"><select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option></select></footer>
+</main><script>/*BUNDLE*/</script></body></html>

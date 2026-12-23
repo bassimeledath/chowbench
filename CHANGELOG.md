@@ -8,6 +8,10 @@ leaderboard generation. See [docs/RULES.md](docs/RULES.md).
 
 ## [Unreleased]
 
+- Publish ChowBench results for 16 models across 960 games, with win rate and cost per win by level.
+- Add the full-clear runner with unrestricted sequential tool calls and a 65,536-token reply budget.
+- Include offline Buttercup replays and retain the legacy Python import path.
+
 ### Added — gemini-3.5-flash reasoning-off (2026-07-03)
 - New board row `gemini-3.5-flash` (reasoning **off**): **#4 at KR 25.6**, next to `gemini-3.1-flash-lite`
   (26.3). Its reasoning-on twin `gemini-3.5-flash·think` sits at #13 (KR 3.4) — an ~8× swing on the
@@ -57,13 +61,13 @@ leaderboard generation. See [docs/RULES.md](docs/RULES.md).
 - README leaderboard is now two charts (one per latency budget, 95% CIs —
   `scripts/plot_board.py` → `docs/assets/leaderboard_b*.png`) instead of a table, with a
   plain-language reading of what each budget means in deployment.
-- KR is consistently spelled out as the **Kitchen Rush score**, introduced with a worked
+- KR is consistently spelled out as the **ChowBench score**, introduced with a worked
   toy example (README + METHODOLOGY §1); "headline metric" jargon removed.
 - Tagline order flipped to **accurate AND fast** (pyproject, package docstring, CITATION,
   repo description).
 
 ### Changed — realtime focus (2026-06-10)
-- Kitchen Rush is now **one benchmark**: realtime tool calling under a user-selectable
+- ChowBench is now **one benchmark**: realtime tool calling under a user-selectable
   latency budget B. README rewritten around the why, the math of B (deadlines priced at
   `C(B) = A + K·B` with σ-headroom, plus the deployment-terms reading), and the starter-board
   results at B=1s / B=5s.
@@ -78,7 +82,7 @@ leaderboard generation. See [docs/RULES.md](docs/RULES.md).
   single spec and git history preserves the originals.
 
 ### Added
-- Initial design and repository scaffold for Kitchen Rush v2 — a benchmark for **accurate
+- Initial design and repository scaffold for ChowBench v2 — a benchmark for **accurate
   AND fast** native tool calling, where **latency costs points by construction**.
 - Full design docs: `RULES.md` (airtight deterministic ruleset) plus the original design
   suite (`SCORING`/`INTERFACE`/`PROCEDURAL`/`MOVEMENT`/`DESIGN`/`MIGRATION`/`ROADMAP`,

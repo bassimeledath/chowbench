@@ -6,7 +6,7 @@ Merged from two independent specs (Claude + gpt-5.6-sol-high). Full sources:
 ## Product contract
 - **One board, clocked on each model's real measured speed**, frozen & dated. Explicitly a
   *dated deployment snapshot — not fully reproducible*. Flat-167 RP dropped as headline.
-- **Single kitchen** = the current `medium` params, relabeled "Kitchen Rush benchmark" (no tier
+- **Single kitchen** = the current `medium` params, relabeled "ChowBench benchmark" (no tier
   label). `hard` not run/shown.
 - **Separate B=1 and B=5 tables.** Lean columns: `rank · model · KR ±CI · serve% · $/token`.
 - **One row per base model × pinned endpoint** (reasoning level is calibrated, so the duplicate

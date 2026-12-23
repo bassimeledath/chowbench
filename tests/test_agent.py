@@ -5,11 +5,11 @@ two latency tracks (rt: measured wall-clock; rp: token proxy) produce different 
 game-time charges.
 """
 
-from kitchenrush import config, procgen
-from kitchenrush.adapter import ModelClient, ModelResponse
-from kitchenrush.agent import ModelAgent, render_observation
-from kitchenrush.runner import run_episode
-from kitchenrush.tools import ToolCall
+from chowbench import config, procgen
+from chowbench.adapter import ModelClient, ModelResponse
+from chowbench.agent import ModelAgent, render_observation
+from chowbench.runner import run_episode
+from chowbench.tools import ToolCall
 
 
 class MockClient:
@@ -100,16 +100,16 @@ def test_full_episode_with_mock_agent_runs_and_logs():
 
 def test_render_observation_contains_key_fields():
     spec = procgen.generate(2, "easy")
-    from kitchenrush.engine import KitchenRushEngine
-    obs = KitchenRushEngine(spec).observe()
+    from chowbench.engine import ChowBenchEngine
+    obs = ChowBenchEngine(spec).observe()
     text = render_observation(obs)
     assert "clock=" in text and "grid" in text and "orders" in text
 
 
 def test_render_observation_has_no_hints():
     """No cheating: the prompt must not pre-solve navigation or list valid actions."""
-    from kitchenrush.engine import KitchenRushEngine
-    text = render_observation(KitchenRushEngine(procgen.generate(0, "easy")).observe())
+    from chowbench.engine import ChowBenchEngine
+    text = render_observation(ChowBenchEngine(procgen.generate(0, "easy")).observe())
     assert "offset" not in text.lower()
     assert "ready_action" not in text.lower()
     assert "->" not in text  # no "go 3 south, 4 east"-style routing

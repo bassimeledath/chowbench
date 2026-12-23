@@ -1,13 +1,13 @@
-# METHODOLOGY — how Kitchen Rush scores models, and why the parameters are defensible
+# METHODOLOGY — how ChowBench scores models, and why the parameters are defensible
 
 The justification layer. [RULES.md](RULES.md) defines the game and the raw point formulas (§9
-there, mirrored in `scoring.py`); this explains **KR, the Kitchen Rush score** (the one number
+there, mirrored in `scoring.py`); this explains **KR, the ChowBench score** (the one number
 the leaderboard reports), how the **latency budget B** is encoded, and how every tunable
 parameter is either **derived**, **calibrated**, or **acknowledged-arbitrary-but-robust**.
 
-## 1. One reported score — KR, the Kitchen Rush score (no tradeoff plot)
+## 1. One reported score — KR, the ChowBench score (no tradeoff plot)
 
-Kitchen Rush is a **realtime** benchmark: speed and accuracy are fused *by construction*
+ChowBench is a **realtime** benchmark: speed and accuracy are fused *by construction*
 (the world clock advances while the model thinks). We therefore refuse to present a
 latency-vs-accuracy Pareto plot as the primary view — that would imply you trade one for the
 other, which is the opposite of the point. The leaderboard reports a single 0–100 score:

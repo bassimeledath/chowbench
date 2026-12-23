@@ -21,7 +21,7 @@ and the score needs no S_ref/S_null normalization.
 ## The complexity ladder K0..K5
 Difficulty scales in action/state units (not time), burners held at 2 so contention is what breaks a
 planner as volume/concurrency rise. Recipe depth enters via the menu (soup 3 → veggie_ramen 9 steps).
-Lives in `kitchenrush/kr_int.py`, **outside `config.TIERS`**, so the frozen gen-1.0 timed-track hash
+Lives in `chowbench/kr_int.py`, **outside `config.TIERS`**, so the frozen gen-1.0 timed-track hash
 is untouched.
 
 | K | menu (recipes) | max orders | arrival pace | hints | grid |

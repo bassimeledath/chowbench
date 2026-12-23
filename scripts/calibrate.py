@@ -27,11 +27,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import numpy as np                                                          # noqa: E402
 
 from sweep import PRICES, TallyClient, client_extra, kr_of, ledger_total   # noqa: E402
-from kitchenrush import procgen                                            # noqa: E402
-from kitchenrush.agent import ModelAgent                                   # noqa: E402
-from kitchenrush.runner import anchors_for, run_episode                    # noqa: E402
-from kitchenrush.tokenizer import TOKENIZER_ID                             # noqa: E402
-from kitchenrush.version import ruleset_hash, versions                     # noqa: E402
+from chowbench import procgen                                            # noqa: E402
+from chowbench.agent import ModelAgent                                   # noqa: E402
+from chowbench.runner import anchors_for, run_episode                    # noqa: E402
+from chowbench.tokenizer import TOKENIZER_ID                             # noqa: E402
+from chowbench.version import ruleset_hash, versions                     # noqa: E402
 
 CAL_DIR = Path("calibration")
 CAL_SEEDS = [900, 901]                       # fixed throwaway seeds for speed calibration

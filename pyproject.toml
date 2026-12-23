@@ -1,7 +1,7 @@
 [project]
-name = "kitchenrush"
+name = "chowbench"
 version = "0.1.0"
-description = "A benchmark for accurate AND fast native tool calling (latency costs points by construction)."
+description = "A tool-calling benchmark for agent win rate and cost per win as task complexity increases."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
@@ -11,8 +11,9 @@ keywords = [
     "tool-calling",
     "function-calling",
     "agents",
-    "latency",
-    "realtime",
+    "token-efficiency",
+    "inference-cost",
+    "action-selection",
     "llm",
     "evaluation",
 ]
@@ -31,22 +32,27 @@ dependencies = []
 # tenacity is needed for litellm's retry path (e.g. NVIDIA NIM cold-starts).
 providers = ["litellm>=1.40", "tenacity>=8.0", "tiktoken>=0.7"]
 all = ["litellm>=1.40", "tenacity>=8.0", "tiktoken>=0.7"]
-dev = ["pytest>=8.0", "ruff>=0.5", "mypy>=1.10"]
+dev = ["pytest>=8.0", "ruff>=0.5", "mypy>=1.10", "ortools>=9.10"]
+# v2 providers use stdlib HTTP; matplotlib generates the audited pilot figures.
+v2 = ["matplotlib>=3.9"]
+# v4 K/P/R exact calibration uses OR-Tools CP-SAT.
+v4 = ["ortools>=9.10"]
 
 [project.scripts]
-kitchenrush = "kitchenrush.cli:main"
+chowbench = "chowbench.cli:main"
+kitchenrush = "chowbench.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/bassimeledath/kitchen-rush"
-Repository = "https://github.com/bassimeledath/kitchen-rush"
-Issues = "https://github.com/bassimeledath/kitchen-rush/issues"
+Homepage = "https://github.com/bassimeledath/chowbench"
+Repository = "https://github.com/bassimeledath/chowbench"
+Issues = "https://github.com/bassimeledath/chowbench/issues"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/kitchenrush"]
+packages = ["src/chowbench", "src/kitchenrush"]
 
 [tool.ruff]
 line-length = 100

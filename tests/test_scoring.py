@@ -1,7 +1,7 @@
 """Scoring math (RULES §9): superlinear base value, linear decay with no free window,
 complexity-gated combo, round-half-up, value-scaled expiry."""
 
-from kitchenrush import config, scoring
+from chowbench import config, scoring
 
 
 def test_base_value_examples():

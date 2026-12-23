@@ -20,11 +20,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from kitchenrush import config, kr_int                       # noqa: E402
-from kitchenrush.adapter import LiteLLMClient                # noqa: E402
-from kitchenrush.agent import ModelAgent                     # noqa: E402
-from kitchenrush.runner import run_episode                   # noqa: E402
-from kitchenrush.version import versions                     # noqa: E402
+from chowbench import config, kr_int                       # noqa: E402
+from chowbench.adapter import LiteLLMClient                # noqa: E402
+from chowbench.agent import ModelAgent                     # noqa: E402
+from chowbench.runner import run_episode                   # noqa: E402
+from chowbench.version import versions                     # noqa: E402
 
 # (prompt, completion) USD/token — OpenRouter, stamped 2026-06-06.
 PRICES = {

@@ -49,7 +49,7 @@ def main() -> int:
                 color="#333" if kbar >= FLOOR else "#aaa")
     ax.set_xlim(0, max(ratios) * 1.2)
     ax.set_xlabel("KR per dollar  (KR̄ ÷ total API spend)", fontsize=9)
-    ax.set_title("A different lens: cost efficiency\nhow much Kitchen Rush score each dollar of API spend buys",
+    ax.set_title("A different lens: cost efficiency\nhow much ChowBench score each dollar of API spend buys",
                  fontsize=9.5, loc="left")
     ax.tick_params(labelsize=8.5)
     ax.spines[["top", "right"]].set_visible(False)

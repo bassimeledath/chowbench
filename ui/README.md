@@ -1,4 +1,4 @@
-# ui/ — Kitchen Rush replay viewer
+# ui/ — ChowBench replay viewer
 
 Watch any recorded episode play back as a little pixel-art kitchen — and *see* the benchmark's
 core idea: while the model "thinks", a 🤔 bubble appears, the clock keeps running, food keeps
@@ -29,7 +29,7 @@ http://localhost:8000/?replays=replays/easy_seed1_gemini35flash.json,replays/eas
 
 ```bash
 # 1. export a replay (no API key needed — this uses the built-in scripted chef)
-python3 -m kitchenrush.cli replay --oracle --tier easy --seed 0 --latency 1.0
+python3 -m chowbench.cli replay --oracle --tier easy --seed 0 --latency 1.0
 #   -> writes ui/replays/easy_seed0.json
 #   (model run instead:  ... replay --model anthropic:claude-... --tier easy --seed 0)
 
@@ -47,7 +47,7 @@ cycles 1× / 2× / 4× / 8× / 0.5× · drag the scrubber to seek.
 
 ## Replay file format (self-contained)
 
-`kitchenrush replay` writes one JSON via `report.build_replay`:
+`chowbench replay` writes one JSON via `report.build_replay`:
 
 - `meta` — seed, tier, the reference/null anchor scores, and the final score.
 - `layout` — `grid_n`, `horizon_gs`, `latency_budget` (B), and every station

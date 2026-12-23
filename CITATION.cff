@@ -1,25 +1,23 @@
 cff-version: 1.2.0
-message: "If you use Kitchen Rush, please cite it."
-title: "Kitchen Rush: A Benchmark for Accurate and Fast Tool Calling"
+message: "If you use ChowBench, please cite it and identify the evaluated protocol."
+title: "ChowBench: Win Rate and Cost per Win for Tool-Calling Agents"
 abstract: >-
-  Kitchen Rush is a text-to-text, Overcooked-inspired benchmark in which a model plays a
-  chef on a seeded grid kitchen, issuing native function calls to fulfill orders before
-  they expire and before food burns. Its defining feature is that latency costs points by
-  construction: per-response thinking time is converted to game-seconds that advance a
-  shared world clock before each action resolves, making the speed-accuracy tradeoff the
-  object of measurement.
+  ChowBench evaluates agents that manage a simulated kitchen through tool calls.
+  Each model plays matched kitchens at four levels of task complexity.
+  The benchmark measures how often the agent serves every order on time and
+  how much each win costs across successful and failed games.
 type: software
 authors:
   - family-names: Eledath
     given-names: Bassim
-repository-code: "https://github.com/bassimeledath/kitchen-rush"
-url: "https://github.com/bassimeledath/kitchen-rush"
+repository-code: "https://github.com/bassimeledath/chowbench"
+url: "https://github.com/bassimeledath/chowbench"
 keywords:
   - benchmark
-  - tool calling
-  - function calling
-  - latency
-  - realtime agents
+  - action selection
+  - token efficiency
+  - inference cost
+  - generalization
   - large language models
 license: Apache-2.0
 version: 0.1.0

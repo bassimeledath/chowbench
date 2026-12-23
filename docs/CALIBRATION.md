@@ -7,7 +7,7 @@ is computed against this hash; any change to a load-bearing constant (see
 `version._RULESET_CONSTANTS`) starts a new generation.
 
 ## Reference (EDF oracle) discrimination
-`kitchenrush calibrate` sweeps the deterministic greedy-EDF reference at injected per-decision
+`chowbench calibrate` sweeps the deterministic greedy-EDF reference at injected per-decision
 latency. The reference completes **100% of orders at zero latency** on all tiers (the ceiling is
 achievable, so KR normalisation is well-posed), and KR decays smoothly:
 

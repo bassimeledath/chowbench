@@ -1,4 +1,4 @@
-# Kitchen Rush — current leaderboard (gen 1.0)
+# ChowBench — current leaderboard (gen 1.0)
 
 Ruleset `33034952fa7f` (gen 1.0, frozen) · tokenizer `tiktoken-cl100k_base-v1` · track RP (experimental β) · 960 episodes · total $155.30 · = [starter run](starter.md) + 2026-06-11 patch (gpt-5.4 family & haiku, nemotron) + 2026-06-30 claude-sonnet-5 + 2026-07-03 GLM 5.2 (re-run reasoning-off) + 2026-07-03 gemini-3.5-flash reasoning-off (direct Gemini API)
 

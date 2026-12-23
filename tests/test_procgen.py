@@ -5,7 +5,7 @@ from collections import deque
 
 import pytest
 
-from kitchenrush import config, procgen
+from chowbench import config, procgen
 
 
 def _floor_connected(n, station_cells):

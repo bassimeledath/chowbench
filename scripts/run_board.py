@@ -26,11 +26,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import numpy as np                                                # noqa: E402
 
 from calibrate import ROSTER, TIER, EP_CAP, EXPECT_TOKENIZER, build_client   # noqa: E402
-from kitchenrush import procgen                                  # noqa: E402
-from kitchenrush.agent import ModelAgent                         # noqa: E402
-from kitchenrush.runner import anchors_for, run_episode          # noqa: E402
-from kitchenrush.tokenizer import TOKENIZER_ID                   # noqa: E402
-from kitchenrush.version import ruleset_hash, versions           # noqa: E402
+from chowbench import procgen                                  # noqa: E402
+from chowbench.agent import ModelAgent                         # noqa: E402
+from chowbench.runner import anchors_for, run_episode          # noqa: E402
+from chowbench.tokenizer import TOKENIZER_ID                   # noqa: E402
+from chowbench.version import ruleset_hash, versions           # noqa: E402
 from sweep import kr_of, ledger_total                            # noqa: E402
 
 ROW_BY_NAME = {r["row"]: r for r in ROSTER}

@@ -142,7 +142,7 @@ def main() -> int:
     hdr = "| # | model | " + " | ".join(f"{t[:3]} B{int(b)}" for t, b in cols) + \
           " | KR̄ | ±95%CI | serve% | reason/ep | $ |"
     lines = [
-        "# Kitchen Rush — current leaderboard (gen 1.0)",
+        "# ChowBench — current leaderboard (gen 1.0)",
         "",
         f"Ruleset `{v['ruleset']}` (gen {v['ruleset_version']}, frozen) · tokenizer `{v['tokenizer']}` · "
         f"track RP (experimental β) · {n_eps} episodes · total ${total_cost:.2f} · "

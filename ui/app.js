@@ -1,4 +1,4 @@
-/* app.js — Kitchen Rush replay viewer (vanilla).
+/* app.js — ChowBench replay viewer (vanilla).
  *
  * One `KitchenView` per replay pane; a single conductor drives every pane off one shared game
  * clock. Because all replays of the same (seed, tier, B) play the IDENTICAL kitchen and order
@@ -500,7 +500,7 @@
     if (!picked.length) return;
     Promise.all(picked.map((f) => f.text().then(JSON.parse)))
       .then((datas) => {
-        if (datas.some((d) => !d || !d.layout || !d.frames)) { alert("not a Kitchen Rush replay JSON"); return; }
+        if (datas.some((d) => !d || !d.layout || !d.frames)) { alert("not a ChowBench replay JSON"); return; }
         mount(datas, picked.map((f) => stem(f.name)));
       })
       .catch(() => alert("invalid JSON"));

@@ -1,4 +1,4 @@
-/* Kitchen Rush replay — vanilla CSS. Centered walled kitchen; state lives on the board. */
+/* ChowBench replay — vanilla CSS. Centered walled kitchen; state lives on the board. */
 :root {
   --bg: #14110f; --bg2: #1d1916; --panel: #241f1b; --line: #3a322b;
   --ink: #f3e9dd; --muted: #b3a493;

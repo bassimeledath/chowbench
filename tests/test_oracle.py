@@ -4,9 +4,9 @@ On the calibrated 'easy' tier the reference should mostly complete instances, gi
 positive ceiling above the null floor, and degrade monotonically as latency is injected.
 """
 
-from kitchenrush import generate
-from kitchenrush.oracle import OracleAgent, null_score, reference_score
-from kitchenrush.runner import run_episode
+from chowbench import generate
+from chowbench.oracle import OracleAgent, null_score, reference_score
+from chowbench.runner import run_episode
 
 
 def test_null_floor_is_analytic_and_negative():

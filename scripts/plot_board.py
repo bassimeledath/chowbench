@@ -62,7 +62,7 @@ def main() -> int:
             ax.text(bar.get_width() + ci + 1.2, bar.get_y() + bar.get_height() / 2,
                     f"{k:.0f}", va="center", fontsize=8, color="#333")
         ax.set_xlim(0, 100)
-        ax.set_xlabel("KR (Kitchen Rush score, 0–100)", fontsize=9)
+        ax.set_xlabel("KR (ChowBench score, 0–100)", fontsize=9)
         ax.set_title(f"Latency budget B = {b:g}s\n{SUBTITLE.get(b, '')}",
                      fontsize=9.5, loc="left")
         ax.tick_params(labelsize=8.5)
