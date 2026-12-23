@@ -118,7 +118,7 @@ def main() -> int:
     out.write_text(json.dumps(board, indent=2))
 
     # markdown
-    lines = ["# Kitchen Rush — calibrated real-speed board", "",
+    lines = ["# ChowBench — calibrated real-speed board", "",
              f"_{SNAPSHOT_NOTE}_", "",
              f"Snapshot **{args.date}** · calibration `{cal.get('calibration_id')}` · ruleset "
              f"`{cal.get('ruleset')}` · single kitchen (the benchmark) · serial · one provider pinned "
@@ -172,7 +172,7 @@ def main() -> int:
             for i, (k, c) in enumerate(zip(krs, cis)):
                 ax.text(k + c + 1.2, i, f"{k:.0f}", va="center", fontsize=8, color="#333")
             ax.set_xlim(0, 100)
-            ax.set_xlabel("KR (Kitchen Rush score, 0–100)", fontsize=9)
+            ax.set_xlabel("KR (ChowBench score, 0–100)", fontsize=9)
             ax.set_title(f"Calibrated real-speed · B = {int(B)}s · {args.date}", fontsize=9.5, loc="left")
             ax.tick_params(labelsize=8.5)
             ax.spines[["top", "right"]].set_visible(False)

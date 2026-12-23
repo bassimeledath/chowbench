@@ -21,10 +21,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
-from kitchenrush import config  # noqa: E402
-from kitchenrush.procgen import OrderSpec, StationSpec  # noqa: E402
-from kitchenrush.tools import ToolCall  # noqa: E402
-from kitchenrush.v2 import environment as env  # noqa: E402
+from chowbench import config  # noqa: E402
+from chowbench.procgen import OrderSpec, StationSpec  # noqa: E402
+from chowbench.tools import ToolCall  # noqa: E402
+from chowbench.v2 import environment as env  # noqa: E402
 from concurrency_probe_v2 import serve_times  # noqa: E402
 from difficulty_sweep_v2 import VariantEngine  # noqa: E402
 

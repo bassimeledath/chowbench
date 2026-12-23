@@ -1,6 +1,6 @@
 > Historical v1 documentation and results. For the current resource-budget redesign, see [README.md](README.md).
 
-<img src="assets/kitchen-rush-logo.png" alt="Kitchen Rush" width="420">
+<img src="assets/chowbench-logo.png" alt="ChowBench" width="420">
 
 **An agent tool-calling benchmark where speed matters as much as intelligence.**
 
@@ -21,7 +21,7 @@ politely waits while it thinks. But if you're building a voice assistant or anyt
 you care about two things at once: does the model do the right thing, **and does it do it fast
 enough?**
 
-Kitchen Rush measures both at once with one rule: **the time a model spends thinking is charged
+ChowBench measures both at once with one rule: **the time a model spends thinking is charged
 to the game clock before its actions execute.** While the model deliberates, food keeps cooking,
 food burns, and order deadlines slip away. Speed and accuracy aren't two charts you squint at —
 they're one score.
@@ -88,7 +88,7 @@ Watch a game in the browser (scripted chef, no model calls):
 
 ```bash
 pip install -e .                          # the core has zero dependencies
-kitchenrush replay --oracle --tier easy --seed 0       # writes ui/replays/easy_seed0.json
+chowbench replay --oracle --tier easy --seed 0       # writes ui/replays/easy_seed0.json
 cd ui && python3 -m http.server 8000                   # then open http://localhost:8000
 # ...or race up to 4 models side-by-side on one clock: ?replays=a.json,b.json (see ui/README.md)
 ```
@@ -97,7 +97,7 @@ Benchmark a real model:
 
 ```bash
 pip install -e '.[providers]'
-kitchenrush bench --model anthropic:claude-sonnet-4-6 --tier medium --latency-budget 1
+chowbench bench --model anthropic:claude-sonnet-4-6 --tier medium --latency-budget 1
 ```
 
 Any LiteLLM-routable model works via `provider:model`. Other CLI commands (`run`, `bench`,
@@ -110,13 +110,13 @@ Any LiteLLM-routable model works via `provider:model`. Other CLI commands (`run`
 
 ## Citation
 
-If you use Kitchen Rush in your work, please cite it (machine-readable copy in
+If you use ChowBench in your work, please cite it (machine-readable copy in
 [CITATION.cff](CITATION.cff)):
 
 ```bibtex
-@software{kitchenrush2026,
+@software{chowbench2026,
   author = {Eledath, Bassim},
-  title  = {Kitchen Rush: A Benchmark for Accurate and Fast Tool Calling},
+  title  = {ChowBench: A Benchmark for Accurate and Fast Tool Calling},
   url    = {https://github.com/bassimeledath/kitchen-rush},
   year   = {2026}
 }

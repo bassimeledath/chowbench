@@ -1,38 +1,14 @@
-"""Kitchen Rush — a benchmark for accurate AND fast native tool calling.
+"""Compatibility namespace for pre-ChowBench scripts and saved Python objects."""
 
-Latency costs points by construction: a model's per-response thinking time is converted to
-game-seconds that advance a shared world clock *before* each action resolves, so while the
-model deliberates, food burns and orders expire.
+import sys
+from importlib import import_module
+from pkgutil import walk_packages
 
-The core (engine + procgen + baselines + CLI) is stdlib-only; the model adapter needs the
-``providers`` extra (LiteLLM).
-"""
+import chowbench
 
-from __future__ import annotations
-
-from .adapter import ModelResponse, register_adapter, resolve_model
-from .agent import ModelAgent
-from .config import TIERS
-from .engine import KitchenRushEngine
-from .metrics import aggregate
-from .procgen import KitchenSpec, generate
-from .runner import run_episode, run_suite
-from .tools import TOOL_SCHEMAS, ToolCall
-from .version import __version__
-
-__all__ = [
-    "__version__",
-    "TIERS",
-    "KitchenRushEngine",
-    "KitchenSpec",
-    "generate",
-    "run_episode",
-    "run_suite",
-    "aggregate",
-    "TOOL_SCHEMAS",
-    "ToolCall",
-    "ModelAgent",
-    "register_adapter",
-    "resolve_model",
-    "ModelResponse",
-]
+# Resolve both spellings to the same types and adapter registry. Only load the
+# compatibility aliases when an old script actually imports kitchenrush.
+for _, name, _ in walk_packages(chowbench.__path__, "chowbench."):
+    if name != "chowbench.cli":  # Keep python -m kitchenrush.cli executable.
+        sys.modules[__name__ + name[len("chowbench"):]] = import_module(name)
+sys.modules[__name__] = chowbench

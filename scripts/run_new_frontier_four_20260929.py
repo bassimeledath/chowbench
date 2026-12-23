@@ -18,10 +18,10 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
 import run_diverse_complexity_pilot_20260926 as base  # noqa: E402
 import severe_recovery_transport_20260929 as transport  # noqa: E402
-from kitchenrush.tools import ToolCall  # noqa: E402
-from kitchenrush.v2 import environment as env  # noqa: E402
-from kitchenrush.v2.ledger import BudgetExceeded, Ledger, units  # noqa: E402
-from kitchenrush.v2.providers import Model, ProviderError, load_env  # noqa: E402
+from chowbench.tools import ToolCall  # noqa: E402
+from chowbench.v2 import environment as env  # noqa: E402
+from chowbench.v2.ledger import BudgetExceeded, Ledger, units  # noqa: E402
+from chowbench.v2.providers import Model, ProviderError, load_env  # noqa: E402
 
 NAME = "new-frontier-four-20260929"
 DATA = ROOT / "data/v2" / NAME
@@ -86,7 +86,7 @@ def source_files():
              ROOT / "scripts/extreme_sol_kitchens_20260926.py",
              BANKS / "source-manifest.json"]
     paths += [BANKS / f"{level}.json" for level in LEVELS]
-    paths += sorted((ROOT / "src/kitchenrush").rglob("*.py"))
+    paths += sorted((ROOT / "src/chowbench").rglob("*.py"))
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
 
 

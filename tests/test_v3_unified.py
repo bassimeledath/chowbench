@@ -1,12 +1,12 @@
-"""Offline unit tests for Kitchen Rush v3 unified engine, batching, interrupts, and adapters."""
+"""Offline unit tests for ChowBench v3 unified engine, batching, interrupts, and adapters."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from kitchenrush.tools import ToolCall
-from kitchenrush.v3.adapters import DecisionModelAdapter, TurnDecision
-from kitchenrush.v3.env import (
+from chowbench.tools import ToolCall
+from chowbench.v3.adapters import DecisionModelAdapter, TurnDecision
+from chowbench.v3.env import (
     UnifiedEngine,
     dynamic_state,
     generate_kitchen,
@@ -14,10 +14,10 @@ from kitchenrush.v3.env import (
     static_context,
     verify_replay,
 )
-from kitchenrush.v3.metrics import cell_ratios, summarize_campaign
-from kitchenrush.v3.replay import build_v3_replay
-from kitchenrush.v3.runner import SpendLedger, run_episode
-from kitchenrush.v3.solvers import best_parallel_witness
+from chowbench.v3.metrics import cell_ratios, summarize_campaign
+from chowbench.v3.replay import build_v3_replay
+from chowbench.v3.runner import SpendLedger, run_episode
+from chowbench.v3.solvers import best_parallel_witness
 
 
 def test_generate_and_replay_all_levels():
@@ -197,7 +197,7 @@ def test_no_oracle_witness_and_replay_export():
 
 
 def test_history_modes_full_chat_and_last_turn(tmp_path: Path):
-    from kitchenrush.v3.adapters import AgentAdapter
+    from chowbench.v3.adapters import AgentAdapter
 
     spec, _ = generate_kitchen(2000, 1)
 
@@ -263,8 +263,8 @@ def test_manifest_blocks_stale_episode_reuse_and_stray_files(tmp_path: Path):
     import dataclasses
     import json
     import pytest
-    from kitchenrush.v3.adapters import AgentAdapter
-    from kitchenrush.v3.runner import run_campaign
+    from chowbench.v3.adapters import AgentAdapter
+    from chowbench.v3.runner import run_campaign
 
     spec, _ = generate_kitchen(2000, 1)
 
@@ -300,7 +300,7 @@ def test_manifest_blocks_stale_episode_reuse_and_stray_files(tmp_path: Path):
 
 
 def test_persistent_reservation_survives_crash_and_scales_with_payload(tmp_path: Path):
-    from kitchenrush.v3.adapters import ModelSpec, OpenRouterToolAdapter
+    from chowbench.v3.adapters import ModelSpec, OpenRouterToolAdapter
 
     # 1. Unsettled reservation survives process restart as conservative liability.
     p = tmp_path / "spend.jsonl"
@@ -322,7 +322,7 @@ def test_persistent_reservation_survives_crash_and_scales_with_payload(tmp_path:
 
 
 def test_wilson_ci_nonzero_width_at_zero_and_full_clears():
-    from kitchenrush.v3.metrics import bootstrap_cell
+    from chowbench.v3.metrics import bootstrap_cell
 
     base = {
         "model": "m", "level": 5, "scored": True, "served": 3, "requested": 6,
@@ -338,7 +338,7 @@ def test_wilson_ci_nonzero_width_at_zero_and_full_clears():
 def test_configurable_max_tokens_and_high_effort_models():
     import dataclasses
     import importlib.util
-    from kitchenrush.v3.adapters import DEFAULT_MAX_TOKENS, ModelSpec, OpenRouterToolAdapter
+    from chowbench.v3.adapters import DEFAULT_MAX_TOKENS, ModelSpec, OpenRouterToolAdapter
 
     assert DEFAULT_MAX_TOKENS == 32768
     spec_default = ModelSpec(key="neon", model_id="google/gemini-4-neon", tier="frontier", input_price_per_m=3.0, output_price_per_m=15.0)
@@ -361,8 +361,8 @@ def test_configurable_max_tokens_and_high_effort_models():
 
 
 def test_full_chat_preserves_reasoning_details_and_raw_tool_calls():
-    from kitchenrush.tools import ToolCall
-    from kitchenrush.v3.runner import _append_full_chat_turn
+    from chowbench.tools import ToolCall
+    from chowbench.v3.runner import _append_full_chat_turn
 
     chat: list[dict] = []
     calls = [ToolCall(name="collect", arguments={"ingredient": "egg"}, id="call_abc")]

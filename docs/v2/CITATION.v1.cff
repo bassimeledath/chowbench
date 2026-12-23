@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-message: "If you use Kitchen Rush, please cite it."
-title: "Kitchen Rush: A Benchmark for Accurate and Fast Tool Calling"
+message: "If you use ChowBench, please cite it."
+title: "ChowBench: A Benchmark for Accurate and Fast Tool Calling"
 abstract: >-
-  Kitchen Rush is a text-to-text, Overcooked-inspired benchmark in which a model plays a
+  ChowBench is a text-to-text, Overcooked-inspired benchmark in which a model plays a
   chef on a seeded grid kitchen, issuing native function calls to fulfill orders before
   they expire and before food burns. Its defining feature is that latency costs points by
   construction: per-response thinking time is converted to game-seconds that advance a

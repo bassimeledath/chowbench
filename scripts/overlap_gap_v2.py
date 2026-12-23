@@ -23,10 +23,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from kitchenrush import config  # noqa: E402
-from kitchenrush.procgen import OrderSpec  # noqa: E402
-from kitchenrush.tools import ToolCall  # noqa: E402
-from kitchenrush.v2.environment import (  # noqa: E402
+from chowbench import config  # noqa: E402
+from chowbench.procgen import OrderSpec  # noqa: E402
+from chowbench.tools import ToolCall  # noqa: E402
+from chowbench.v2.environment import (  # noqa: E402
     MAX_DECISIONS, deserialize_spec, digest, recipe_pool, serialize_spec,
 )
 from concurrency_probe_v2 import run_beam, serve_times  # noqa: E402

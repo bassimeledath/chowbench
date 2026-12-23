@@ -10,8 +10,8 @@ from dataclasses import asdict
 
 import run_new_frontier_four_20260929 as prior
 import run_new_frontier_four_recovery_20260930 as rec
-from kitchenrush.tools import ToolCall
-from kitchenrush.v2.ledger import units
+from chowbench.tools import ToolCall
+from chowbench.v2.ledger import units
 
 
 def summarize(episodes):

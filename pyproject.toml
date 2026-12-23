@@ -1,7 +1,7 @@
 [project]
-name = "kitchenrush"
+name = "chowbench"
 version = "0.1.0"
-description = "A benchmark for useful model actions under resource budgets in unfamiliar kitchens."
+description = "A tool-calling benchmark for agent win rate and cost per win as task complexity increases."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
@@ -39,19 +39,20 @@ v2 = ["matplotlib>=3.9"]
 v4 = ["ortools>=9.10"]
 
 [project.scripts]
-kitchenrush = "kitchenrush.cli:main"
+chowbench = "chowbench.cli:main"
+kitchenrush = "chowbench.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/bassimeledath/kitchen-rush"
-Repository = "https://github.com/bassimeledath/kitchen-rush"
-Issues = "https://github.com/bassimeledath/kitchen-rush/issues"
+Homepage = "https://github.com/bassimeledath/chowbench"
+Repository = "https://github.com/bassimeledath/chowbench"
+Issues = "https://github.com/bassimeledath/chowbench/issues"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/kitchenrush"]
+packages = ["src/chowbench", "src/kitchenrush"]
 
 [tool.ruff]
 line-length = 100

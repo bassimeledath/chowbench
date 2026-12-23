@@ -1,12 +1,12 @@
-# Kitchen Rush — RULES.md
+# ChowBench — RULES.md
 
-> **Status:** Normative game specification **and the authoritative scoring-formula doc**. Kitchen Rush is a deterministic discrete-event simulation. All numeric values are the canonical defaults from §16 (mirrored in `src/kitchenrush/config.py`); the scoring formulas are normative in §9 (mirrored in `src/kitchenrush/scoring.py`). Language is MUST / MUST NOT / SHALL. Time is in **game-seconds (gs)**, a **float** quantity (see §3.1).
+> **Status:** Normative game specification **and the authoritative scoring-formula doc**. ChowBench is a deterministic discrete-event simulation. All numeric values are the canonical defaults from §16 (mirrored in `src/chowbench/config.py`); the scoring formulas are normative in §9 (mirrored in `src/chowbench/scoring.py`). Language is MUST / MUST NOT / SHALL. Time is in **game-seconds (gs)**, a **float** quantity (see §3.1).
 >
 > **Ruleset frozen — generation 1.0** (`ruleset_hash = 33034952fa7f`, frozen 2026-06-06 after the calibration panel; see docs/CALIBRATION.md). §16 mirrors the frozen `config.py` values. Note: the RP β-coefficients are part of the hash but remain **provisional** — a future β-calibration will bump the generation, and RP stays labelled *experimental* until then.
 >
 > **Known limitations** (read before citing results): RP standardizes speed and does **not** credit a genuinely faster model; see docs/LIMITATIONS.md (incl. how this compares to Artificial Analysis).
 >
-> **Design stance — the benchmark tests action sequencing, not pathfinding.** Navigation is automatic: every station action walks the chef to the nearest appropriate station and charges the travel game-time inside the action (§4). The model never reasons about coordinates; it chooses the right ACTION SEQUENCE under latency. Consequently the kitchen layout is **deterministic** per tier (only the order stream is randomized; see `src/kitchenrush/procgen.py`).
+> **Design stance — the benchmark tests action sequencing, not pathfinding.** Navigation is automatic: every station action walks the chef to the nearest appropriate station and charges the travel game-time inside the action (§4). The model never reasons about coordinates; it chooses the right ACTION SEQUENCE under latency. Consequently the kitchen layout is **deterministic** per tier (only the order stream is randomized; see `src/chowbench/procgen.py`).
 
 ---
 
@@ -267,7 +267,7 @@ Every turn returns the **full** observation (no partial/withheld-map mode — fu
 
 ---
 
-## 9. Scoring (events, values & formulas — authoritative; mirrored in `src/kitchenrush/scoring.py`)
+## 9. Scoring (events, values & formulas — authoritative; mirrored in `src/chowbench/scoring.py`)
 Score is a `float` accumulator; the single rounding rule (`floor(x+0.5)`) is applied once per serve (§11.6). Final reported score is raw (ranking) and `max(0, score)` (display).
 
 ### 9.1 Base value (superlinear in steps, prevents cheap-dish farming)
@@ -326,7 +326,7 @@ Earlier drafts claimed `points_per_gs(hard) > points_per_gs(easy)` "at the cap, 
 Superlinear *base value* does not overcome the superlinear *cook + serial-bottleneck time* of the hard dishes, so the hardest dish has the **lowest** points-per-second of the qualifiers and salad beats both 8- and 9-step dishes. Because salad is `n_steps = 5 ≥ COMBO_MIN_STEPS`, it both pays best per second **and** advances the combo: under the **timed KR metric a point-maximizer may rationally farm salads/burgers** and never cook the deep recipes. We document this as a **permitted strategy and a known limitation** of generation 1.0 rather than claiming it is priced out. (The KR-INT track is unaffected — it scores completion fraction, not points.) Re-pricing values/timers so points/gs is monotone in difficulty is a future-calibration item (`LAUNCH_CHECKLIST.md`), not a generation-1.0 guarantee.
 
 ### 9.8 No win/loss; the KR headline
-No win flag. `final_report` presents `score_raw`, `score_display` (= `max(0, raw)`), and all counters. The leaderboard **headline** is the normalized **Kitchen Rush score** (`metrics.py`, METHODOLOGY §1):
+No win flag. `final_report` presents `score_raw`, `score_display` (= `max(0, raw)`), and all counters. The leaderboard **headline** is the normalized **ChowBench score** (`metrics.py`, METHODOLOGY §1):
 ```
 KR = 100 · mean_over(seeds×trials) clip( (S_model − S_null) / (S_ref − S_null), 0, 1 )
 ```
@@ -432,11 +432,11 @@ Passive (clock sweep, §11.5 priority):
 ---
 
 ## 15. Native tool-call schemas
-Authoritative schemas live in `src/kitchenrush/tools.py` (`TOOL_SCHEMAS`, exposed to the model as `tools`). The model-facing tool set is: `move_to, collect, chop, prep, cook, collect_cooked, plate, serve, discard` — **`observe` is intentionally NOT included** (§4.4). `serve` takes only `order_id`; `plate` takes only `recipe`; `move_to` takes `row, col`. There is no directional `move` tool. (The internal `DIRECTIONS` map `north/south/east/west` is used only for adjacency/BFS inside the engine.)
+Authoritative schemas live in `src/chowbench/tools.py` (`TOOL_SCHEMAS`, exposed to the model as `tools`). The model-facing tool set is: `move_to, collect, chop, prep, cook, collect_cooked, plate, serve, discard` — **`observe` is intentionally NOT included** (§4.4). `serve` takes only `order_id`; `plate` takes only `recipe`; `move_to` takes `row, col`. There is no directional `move` tool. (The internal `DIRECTIONS` map `north/south/east/west` is used only for adjacency/BFS inside the engine.)
 
 ---
 
-## 16. Constant table (SINGLE SOURCE OF TRUTH; mirrors `src/kitchenrush/config.py`)
+## 16. Constant table (SINGLE SOURCE OF TRUTH; mirrors `src/chowbench/config.py`)
 > Values are current as of this revision. **Provisional / under active recalibration** (ruleset not yet locked at 1.0.0): `MOVE_GS_PER_STEP`, `INVALID_PENALTY`, `BURN_PENALTY`, `DROP_PENALTY` — marked *‡* below.
 
 | Constant | Default | Role |

@@ -196,3 +196,18 @@ def test_billing_export_waits_for_terminal_and_binds_both_helpers(tmp_path):
     (tmp_path / "scripts/reconcile_phonellm_probe.py").write_text("# tampered helper\n")
     with pytest.raises(ValueError, match="billing helper binding"):
         export.diagnostic_payloads(tmp_path)
+
+
+def test_protocol_identity_is_independent_of_package_name():
+    def source(*packages):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w") as z:
+            for package in packages:
+                for name in ("engine", "config", "procgen", "oracle", "tools", "v2/environment"):
+                    z.writestr(f"src/{package}/{name}.py", name)
+        with zipfile.ZipFile(data) as z:
+            return export.archived_protocol_hash(z)
+
+    assert source("chowbench") == source("kitchenrush")
+    with pytest.raises(ValueError, match="single archived simulator"):
+        source("chowbench", "kitchenrush")

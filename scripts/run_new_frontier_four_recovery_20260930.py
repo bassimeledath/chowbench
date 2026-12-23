@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
 import run_new_frontier_four_20260929 as prior  # noqa: E402
-from kitchenrush.tools import ToolCall  # noqa: E402
-from kitchenrush.v2.ledger import BudgetExceeded  # noqa: E402
-from kitchenrush.v2.providers import ProviderError, load_env  # noqa: E402
+from chowbench.tools import ToolCall  # noqa: E402
+from chowbench.v2.ledger import BudgetExceeded  # noqa: E402
+from chowbench.v2.providers import ProviderError, load_env  # noqa: E402
 
 NAME = "new-frontier-four-recovery-20260930"
 DATA = ROOT / "data/v2" / NAME

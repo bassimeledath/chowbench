@@ -82,7 +82,7 @@ def render(audit, intervals, with_ci):
     for ep in episodes:
         by_cell[ep["level"], ep["key"]].append(ep)
         by_id[ep["level"], ep["seed"], ep["key"]] = ep
-    lines = ["# Kitchen Rush: GPT-6.1 Sol and Claude Sonnet 5.5", "",
+    lines = ["# ChowBench: GPT-6.1 Sol and Claude Sonnet 5.5", "",
              "Frozen Easy → Medium → Hard single-chef kitchens; 12 assigned kitchens per level and model setting. All episodes start from the beginning. Model settings run independently on the same seeds. The first two metrics charge every **scored** attempt but credit only fully cleared kitchens. Provider and operational failures remain unscored. Intervals, when shown, are exploratory 95% kitchen bootstrap intervals over scored episodes; they do not account for missing provider outcomes.", "",
              "| Level | Model setting | Scored / 12 | Full clears | Orders served | Generation tokens / finished order | Frozen USD / finished order | Invalid decisions |",
              "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
@@ -147,7 +147,7 @@ def render_html(audit, intervals):
     data = data.replace("</", "<\\/")
     return '''<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kitchen Rush frontier pilot</title>
+<title>ChowBench frontier pilot</title>
 <style>
 body{font:15px/1.5 system-ui,-apple-system,sans-serif;max-width:1150px;margin:45px auto;padding:0 22px;color:#202329;background:#faf9f6}
 h1{font-size:28px;line-height:1.15}p{color:#4e535b;max-width:850px}label{display:inline-flex;gap:8px;align-items:center;margin:12px 25px 18px 0}
@@ -156,7 +156,7 @@ table{width:100%;border-collapse:collapse;background:white;border:1px solid #dad
 .value{font-size:19px;font-variant-numeric:tabular-nums}.meta,.interval{font-size:12px;color:#626873;margin-top:5px}.interval{color:#3b617c}
 .note{margin-top:18px;font-size:13px}
 </style>
-<h1>Kitchen Rush: new frontier pilot</h1>
+<h1>ChowBench: new frontier pilot</h1>
 <p>Four model settings on the same 12 Easy, 12 Medium, and 12 Hard kitchens. Every simulation is independent. Thinking uses tokens and dollars but does not advance the game clock.</p>
 <label>Metric <select id="metric"><option value="usd">Frozen dollars per finished order</option><option value="tokens">Generation tokens per finished order</option><option value="completion">Orders served</option><option value="invalid">Invalid decisions</option></select></label>
 <label><input type="checkbox" id="ci"> Show 95% intervals</label>

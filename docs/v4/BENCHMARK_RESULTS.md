@@ -1,6 +1,6 @@
-# Kitchen Rush v4 — Verified Benchmark Results
+# ChowBench v4 — Verified Benchmark Results
 
-This document records the verified offline difficulty ladder (`L1..L20`) and live OpenRouter benchmark results (`L1..L6`) for the Kitchen Rush v4 (`kpr-v1` / `kr-log-v4.2`) difficulty architecture on branch `phuc/v4`.
+This document records the verified offline difficulty ladder (`L1..L20`) and live OpenRouter benchmark results (`L1..L6`) for the ChowBench v4 (`kpr-v1` / `kr-log-v4.2`) difficulty architecture on branch `phuc/v4`.
 
 ## 1. Closed-Form Level Architecture (`nkpr_for_level(L)`)
 

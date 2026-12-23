@@ -1,4 +1,4 @@
-# Kitchen Rush: GPT-6.1 Sol and Claude Sonnet 5.5
+# ChowBench: GPT-6.1 Sol and Claude Sonnet 5.5
 
 Frozen Easy → Medium → Hard single-chef kitchens; 12 assigned kitchens per level and model setting. All episodes start from the beginning. Model settings run independently on the same seeds. The first two metrics charge every **scored** attempt but credit only fully cleared kitchens. Provider and operational failures remain unscored. Intervals, when shown, are exploratory 95% kitchen bootstrap intervals over scored episodes; they do not account for missing provider outcomes.
 

@@ -15,8 +15,8 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 import extreme_sol_kitchens_20260926 as hard_family  # noqa: E402
 import overlap_gap_v2 as medium_family  # noqa: E402
 import run_severe_replication_20260928 as original  # noqa: E402
-from kitchenrush.v2 import environment as easy_family  # noqa: E402
-from kitchenrush.tools import ToolCall  # noqa: E402
+from chowbench.v2 import environment as easy_family  # noqa: E402
+from chowbench.tools import ToolCall  # noqa: E402
 
 OUT = ROOT / "data/v2/three-level-release-20260929"
 HARD_SOURCE = ROOT / "data/v2/severe-replication-20260928/kitchens.json"

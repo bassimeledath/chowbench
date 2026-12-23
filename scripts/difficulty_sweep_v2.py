@@ -38,10 +38,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from kitchenrush import config  # noqa: E402
-from kitchenrush.engine import KitchenRushEngine  # noqa: E402
-from kitchenrush.procgen import OrderSpec, StationSpec  # noqa: E402
-from kitchenrush.v2.environment import (  # noqa: E402
+from chowbench import config  # noqa: E402
+from chowbench.engine import ChowBenchEngine  # noqa: E402
+from chowbench.procgen import OrderSpec, StationSpec  # noqa: E402
+from chowbench.v2.environment import (  # noqa: E402
     SPLITS,
     Engine,
     Kitchen,
@@ -61,7 +61,7 @@ class VariantEngine(Engine):
     re-freezing the protocol hash."""
 
     def __init__(self, spec, *, record_trace=False):
-        KitchenRushEngine.__init__(self, spec, record_trace=record_trace)
+        ChowBenchEngine.__init__(self, spec, record_trace=record_trace)
         for name, profile in getattr(spec, "ingredient_rules", {}).items():
             self.ingredient_rules[name] = config.Ingredient(**profile)
         self.active_ingredients = {s.ingredient for s in spec.stations if s.type == config.ING}

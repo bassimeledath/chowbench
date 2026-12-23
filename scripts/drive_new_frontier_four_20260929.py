@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
 import run_new_frontier_four_20260929 as run  # noqa: E402
-from kitchenrush.v2.providers import load_env  # noqa: E402
+from chowbench.v2.providers import load_env  # noqa: E402
 
 DRIVER_WALL_SECONDS = 12 * 3600
 

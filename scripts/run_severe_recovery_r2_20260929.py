@@ -14,9 +14,9 @@ import extreme_sol_kitchens_20260926 as kitchens
 import run_diverse_complexity_pilot_20260926 as base
 import run_severe_replication_20260928 as original
 import severe_recovery_transport_20260929 as transport
-from kitchenrush.tools import ToolCall
-from kitchenrush.v2.ledger import BudgetExceeded, Ledger, units
-from kitchenrush.v2.providers import Model, ProviderError, load_env
+from chowbench.tools import ToolCall
+from chowbench.v2.ledger import BudgetExceeded, Ledger, units
+from chowbench.v2.providers import Model, ProviderError, load_env
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "severe-recovery-r2-20260929"

@@ -1,4 +1,4 @@
-"""Budget-aware model sweep runner for Kitchen Rush.
+"""Budget-aware model sweep runner for ChowBench.
 
 Runs a panel of models through the benchmark, tallying REAL token spend per episode from
 provider usage and halting before a hard USD cap. Logs every episode as it completes so a
@@ -30,12 +30,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from kitchenrush import config, procgen                      # noqa: E402
-from kitchenrush.adapter import LiteLLMClient                # noqa: E402
-from kitchenrush.agent import ModelAgent                     # noqa: E402
-from kitchenrush.metrics import aggregate                    # noqa: E402
-from kitchenrush.runner import anchors_for, run_episode      # noqa: E402
-from kitchenrush.version import ruleset_hash, versions       # noqa: E402
+from chowbench import config, procgen                      # noqa: E402
+from chowbench.adapter import LiteLLMClient                # noqa: E402
+from chowbench.agent import ModelAgent                     # noqa: E402
+from chowbench.metrics import aggregate                    # noqa: E402
+from chowbench.runner import anchors_for, run_episode      # noqa: E402
+from chowbench.version import ruleset_hash, versions       # noqa: E402
 
 # (prompt, completion) USD per token — OpenRouter, stamped 2026-06-06.
 PRICES = {

@@ -9,8 +9,8 @@ from pathlib import Path
 
 import run_diverse_complexity_pilot_20260926 as base
 import extreme_sol_kitchens_20260926 as kitchens
-from kitchenrush.v2.ledger import Ledger, BudgetExceeded, SCALE, STAGES, units
-from kitchenrush.v2.providers import Client, ProviderError, load_env
+from chowbench.v2.ledger import Ledger, BudgetExceeded, SCALE, STAGES, units
+from chowbench.v2.providers import Client, ProviderError, load_env
 
 ROOT, NAME = base.ROOT, kitchens.NAME
 DATA = kitchens.DATA
@@ -23,7 +23,7 @@ def pilot_hash():
         "run_extreme_sol_20260926.py", "extreme_sol_kitchens_20260926.py",
         "run_diverse_complexity_pilot_20260926.py", "complexity_ladder_v2.py",
         "difficulty_sweep_v2.py", "concurrency_probe_v2.py", "tune_probe_v2.py")]
-    paths += sorted((ROOT / "src/kitchenrush").rglob("*.py"))
+    paths += sorted((ROOT / "src/chowbench").rglob("*.py"))
     paths += [DATA / "kitchens.json", DATA / "roster.json", DATA / "endpoint-snapshot.json"]
     return base.digest({"files": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                                   for p in paths}})

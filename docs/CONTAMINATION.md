@@ -1,9 +1,9 @@
 # CONTAMINATION — anti-overfitting & data-hygiene policy
 
-Kitchen Rush is procedurally generated, so there is no fixed "test set" to memorize — but a
+ChowBench is procedurally generated, so there is no fixed "test set" to memorize — but a
 benchmark is only credible if models cannot be quietly tuned on the exact instances they are
 scored on. This document states the policy. The generation algorithm lives in
-`src/kitchenrush/procgen.py`; scoring is specified in [RULES.md](RULES.md) §9.
+`src/chowbench/procgen.py`; scoring is specified in [RULES.md](RULES.md) §9.
 
 ## Seed bands (splits)
 
@@ -38,8 +38,8 @@ these match the current official split; changing any scoring constant or recipe 
 
 Following τ-bench, the board separates **Standard** submissions (a general-purpose model on
 the default scaffold/prompt) from **Custom** submissions (modified scaffolds, ensembles,
-extra tools, or models trained on Kitchen-Rush-like data). Custom submissions must disclose
-methodology. Training specifically on Kitchen Rush instances (any split) must be declared and
+extra tools, or models trained on ChowBench-like data). Custom submissions must disclose
+methodology. Training specifically on ChowBench instances (any split) must be declared and
 lands in the Custom track.
 
 ## Open governance questions

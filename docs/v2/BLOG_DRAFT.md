@@ -4,7 +4,7 @@
 
 A model can produce a convincing explanation and still select the wrong next action.
 It can also finish a task correctly while spending much more than the task is worth.
-Kitchen Rush makes those tradeoffs visible: give models the same kitchen, the same orders,
+ChowBench makes those tradeoffs visible: give models the same kitchen, the same orders,
 and a limited allowance, then watch what they actually accomplish.
 
 The benchmark has three ideas: **useful work, limited budgets, unfamiliar kitchens.**
@@ -56,7 +56,7 @@ right choice for an application with a strict response-time requirement.
 
 Cost-aware agent evaluation already exists in [HAL](https://hal.cs.princeton.edu/about) and
 [Budget-Aware Tool Use](https://arxiv.org/abs/2511.17006). Generated interactive tasks already
-exist in [τ²-bench](https://arxiv.org/abs/2506.07982). Kitchen Rush contributes a compact
+exist in [τ²-bench](https://arxiv.org/abs/2506.07982). ChowBench contributes a compact
 experiment where readers can connect a point on the graph to the unnecessary wait, wrong
 preparation or exhausted allowance that produced it.
 

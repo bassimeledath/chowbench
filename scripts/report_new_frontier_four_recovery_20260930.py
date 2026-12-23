@@ -18,7 +18,7 @@ def render(audit, intervals, with_ci):
     for ep in audit["episodes"]:
         by_cell[ep["level"], ep["key"]].append(ep)
         by_id[ep["level"], ep["seed"], ep["key"]] = ep
-    lines = ["# Kitchen Rush: GPT-6.1 Sol and Claude Sonnet 5.5",
+    lines = ["# ChowBench: GPT-6.1 Sol and Claude Sonnet 5.5",
              "", "Combined scored results from the frozen original campaign and its separately declared continuation. Every kitchen starts from the beginning. Exactly 12 fixed seeds were assigned per level and model setting; failed provider attempts and their charges remain visible in their own cohort. Efficiency charges every scored attempt but credits orders only from fully cleared kitchens.",
              "", "| Level | Model setting | Scored / 12 | Full clears | Orders served | Generation tokens / finished order | Frozen USD / finished order | Invalid decisions |",
              "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]

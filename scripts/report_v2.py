@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from kitchenrush.v2.evaluation import write_json  # noqa: E402
+from chowbench.v2.evaluation import write_json  # noqa: E402
 
 
 def build(stage):
@@ -127,7 +127,7 @@ def build(stage):
             }[view]
         )
         ax.set_title(
-            f"Kitchen Rush v2 · {stage.upper()} ONLY · " + view.replace("-", " "),
+            f"ChowBench v2 · {stage.upper()} ONLY · " + view.replace("-", " "),
             loc="left",
             fontweight="bold",
         )

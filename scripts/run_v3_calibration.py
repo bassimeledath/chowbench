@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Kitchen Rush v3 bank builder, offline calibrator, OpenRouter runner, and UI replay exporter."""
+"""ChowBench v3 bank builder, offline calibrator, OpenRouter runner, and UI replay exporter."""
 
 from __future__ import annotations
 
@@ -12,17 +12,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from kitchenrush.v3.adapters import (  # noqa: E402
+from chowbench.v3.adapters import (  # noqa: E402
     DEFAULT_MAX_TOKENS,
     DEFAULT_REQUEST_TIMEOUT_S,
     ModelSpec,
     OpenRouterToolAdapter,
 )
-from kitchenrush.v3.env import generate_kitchen, serialize_spec  # noqa: E402
-from kitchenrush.v3.metrics import format_markdown_table, paired_delta_bootstrap, summarize_campaign  # noqa: E402
-from kitchenrush.v3.replay import export_v3_replay  # noqa: E402
-from kitchenrush.v3.runner import load_bank, run_campaign, save_bank  # noqa: E402
-from kitchenrush.v3.solvers import run_greedy_overlap_solver, run_sequential_solver  # noqa: E402
+from chowbench.v3.env import generate_kitchen, serialize_spec  # noqa: E402
+from chowbench.v3.metrics import format_markdown_table, paired_delta_bootstrap, summarize_campaign  # noqa: E402
+from chowbench.v3.replay import export_v3_replay  # noqa: E402
+from chowbench.v3.runner import load_bank, run_campaign, save_bank  # noqa: E402
+from chowbench.v3.solvers import run_greedy_overlap_solver, run_sequential_solver  # noqa: E402
 
 DEFAULT_BANK = ROOT / "data/v3/calibration_bank_v2.json"
 DEFAULT_RUN_DIR = ROOT / "runs/v3/bank_v2_run"
@@ -218,7 +218,7 @@ def cmd_export_replay(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Kitchen Rush v3 calibration CLI")
+    parser = argparse.ArgumentParser(description="ChowBench v3 calibration CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_b = sub.add_parser("build-bank")

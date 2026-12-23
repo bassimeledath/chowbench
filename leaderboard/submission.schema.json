@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/bassimeledath/kitchen-rush/leaderboard/submission.schema.json",
-  "title": "Kitchen Rush leaderboard submission",
+  "title": "ChowBench leaderboard submission",
   "description": "DRAFT. One submission file = one model/harness evaluated on the frozen split, with results per (tier, profile, track). Authoritative field list; the submit/validate CLI is pending.",
   "type": "object",
   "required": ["schema_version", "versions", "submission_type", "model", "harness", "cells"],

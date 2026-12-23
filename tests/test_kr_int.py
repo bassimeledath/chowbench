@@ -1,10 +1,10 @@
 """KR-INT time-agnostic track: deadlines don't bind, rungs are oracle-feasible, scoring works,
 and adding the K-ladder did NOT disturb the frozen gen-1.0 ruleset hash."""
 
-from kitchenrush import config, kr_int
-from kitchenrush.oracle import OracleAgent
-from kitchenrush.runner import run_episode
-from kitchenrush.version import FROZEN_RULESET_HASH, ruleset_hash
+from chowbench import config, kr_int
+from chowbench.oracle import OracleAgent
+from chowbench.runner import run_episode
+from chowbench.version import FROZEN_RULESET_HASH, ruleset_hash
 
 
 def test_kr_ladder_does_not_change_frozen_ruleset():
@@ -22,7 +22,7 @@ def test_relaxed_deadlines_never_bind():
 
 def test_named_tier_path_unaffected_by_relaxation():
     # The frozen named-tier generator must still produce binding deadlines (regression guard).
-    from kitchenrush import procgen
+    from chowbench import procgen
     spec = procgen.generate(0, "easy")
     assert all(o.deadline_gs < 1_000_000.0 for o in spec.orders)
 

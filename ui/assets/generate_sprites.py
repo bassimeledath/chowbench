@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Kitchen Rush UI sprites with Gemini "nano-banana" (image generation), SHEET-based.
+"""Generate ChowBench UI sprites with Gemini "nano-banana" (image generation), SHEET-based.
 
 Each "sheet" is a single generation: a grid of related sprites on a flat magenta field, in one
 consistent style. We then slice the grid into cells, chroma-key the magenta to transparency,
@@ -194,7 +194,7 @@ def slice_and_save(raw: bytes, cols: int, rows: int, cells: list, size: int,
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Generate Kitchen Rush sprite sheets via Gemini image gen.")
+    ap = argparse.ArgumentParser(description="Generate ChowBench sprite sheets via Gemini image gen.")
     ap.add_argument("--model", default=os.environ.get("KR_IMAGE_MODEL", "gemini-3-pro-image-preview"))
     ap.add_argument("--anchor", default=os.environ.get("KR_ANCHOR", "/tmp/style_C_bold.png"),
                     help="style-anchor image fed as a reference into every sheet")

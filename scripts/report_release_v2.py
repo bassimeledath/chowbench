@@ -375,7 +375,7 @@ def plot_cohort(name, title, summary, roster, codes, assets):
         ax.set_ylabel("Mean quality (0–100)")
         ax.set_xlabel(xlabel + " · log scale")
         ax.set_title(
-            f"Kitchen Rush v2 · {title}\n"
+            f"ChowBench v2 · {title}\n"
             + {
                 "cost-quality": "Cost and quality",
                 "dollar-budget": "Quality at dollar allowances",
@@ -642,7 +642,7 @@ def build(batches, *, root=ROOT):
     }
     labels = ", ".join(c["title"] for c in cohorts.values())
     lines = [
-        "# Kitchen Rush v2 — audited results",
+        "# ChowBench v2 — audited results",
         "",
         f"**{labels}.**",
         "",

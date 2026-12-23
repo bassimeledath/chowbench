@@ -14,11 +14,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
-from kitchenrush.tools import ToolCall
-from kitchenrush.v2.environment import (MAX_DECISIONS, decision, deserialize_spec, digest,
+from chowbench.tools import ToolCall
+from chowbench.v2.environment import (MAX_DECISIONS, decision, deserialize_spec, digest,
                                        protocol_hash, public_state, quality)
-from kitchenrush.v2.ledger import BudgetExceeded, Ledger, SCALE, STAGES, units
-from kitchenrush.v2.providers import Client, Model, ProviderError, load_env
+from chowbench.v2.ledger import BudgetExceeded, Ledger, SCALE, STAGES, units
+from chowbench.v2.providers import Client, Model, ProviderError, load_env
 from difficulty_sweep_v2 import VariantEngine
 from complexity_ladder_v2 import install_wait_contract
 from tune_probe_v2 import write_json

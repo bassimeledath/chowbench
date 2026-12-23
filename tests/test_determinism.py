@@ -1,9 +1,9 @@
 """Determinism contract (RULES §11): same (seed, tier) -> identical spec; same
 (spec, policy, latency trace) -> identical trajectory, score, and counters."""
 
-from kitchenrush import procgen
-from kitchenrush.baselines import NullAgent, RandomAgent
-from kitchenrush.runner import run_episode
+from chowbench import procgen
+from chowbench.baselines import NullAgent, RandomAgent
+from chowbench.runner import run_episode
 
 
 def test_spec_is_deterministic():
@@ -27,6 +27,6 @@ def test_run_deterministic_random():
 def test_latency_is_charged_to_the_clock():
     # The defining rule (RULES §3.2): per-response latency advances the world clock,
     # think_gs == LATENCY_SCALE * latency_seconds on every turn.
-    from kitchenrush import config
+    from chowbench import config
     r = run_episode(procgen.generate(0, "easy"), NullAgent(latency=5.0), max_turns=5)
     assert r.steps and all(s["think_gs"] == config.LATENCY_SCALE * 5.0 for s in r.steps)

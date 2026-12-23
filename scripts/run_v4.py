@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Kitchen Rush v4 CLI: build certified K/P/R banks, run offline baselines, verify, index, and report."""
+"""ChowBench v4 CLI: build certified K/P/R banks, run offline baselines, verify, index, and report."""
 
 from __future__ import annotations
 
@@ -12,89 +12,33 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from kitchenrush.v4.adapters import (  # noqa: E402
+from chowbench.v4.adapters import (  # noqa: E402
     DEFAULT_MAX_TOKENS,
     DEFAULT_REQUEST_TIMEOUT_S,
-    ModelSpec,
     OpenRouterToolAdapter,
     PolicyAdapter,
 )
-from kitchenrush.v4.generator import (  # noqa: E402
+from chowbench.v4.generator import (  # noqa: E402
     _atomic_write_text,
     generate_kitchen,
     generate_level_kitchen,
     load_instance,
     save_instance,
 )
-from kitchenrush.v4.heuristics import (  # noqa: E402
+from chowbench.v4.heuristics import (  # noqa: E402
     BoundedWIPOraclePolicy,
     OfflineWitnessPolicy,
     ReferencePolicy,
     make_online_policy,
 )
-from kitchenrush.v4.index import build_index  # noqa: E402
-from kitchenrush.v4.matched import SETTINGS, generate_matched_family  # noqa: E402
-from kitchenrush.v4.metrics import format_markdown_report, summarize_from_db  # noqa: E402
-from kitchenrush.v4.replay import export_v4_replay  # noqa: E402
-from kitchenrush.v4.runner import create_campaign, resume_campaign  # noqa: E402
-from kitchenrush.v4.schema import ToolCall, burn_window_for_p, nkpr_for_level, parse_level_number  # noqa: E402
-from kitchenrush.v4.verify import validate_certified_instance, verify_campaign  # noqa: E402
+from chowbench.v4.index import build_index  # noqa: E402
+from chowbench.v4.matched import SETTINGS, generate_matched_family  # noqa: E402
+from chowbench.v4.metrics import format_markdown_report, summarize_from_db  # noqa: E402
+from chowbench.v4.models import MODELS  # noqa: E402
+from chowbench.v4.runner import create_campaign, resume_campaign  # noqa: E402
+from chowbench.v4.schema import ToolCall, burn_window_for_p, nkpr_for_level, parse_level_number  # noqa: E402
+from chowbench.v4.verify import validate_certified_instance, verify_campaign  # noqa: E402
 
-
-def _spec(key: str, model_id: str, tier: str, inp: float, out: float, effort: str) -> ModelSpec:
-    return ModelSpec(
-        key=key,
-        model_id=model_id,
-        tier=tier,
-        input_price_per_m=inp,
-        output_price_per_m=out,
-        max_tokens=DEFAULT_MAX_TOKENS,
-        reasoning={"effort": effort},
-        temperature=None,
-    )
-
-
-# Verified OpenRouter model roster & list pricing from PR #4 (v3.2 Phase 1 Pilot)
-MODELS: dict[str, ModelSpec] = {
-    # --- Budget / Small ---
-    "gpt-6-luna-low": _spec("gpt-6-luna-low", "openai/gpt-6-luna", "small", 0.10, 0.50, "low"),
-    "claude-haiku-5.5-low": _spec("claude-haiku-5.5-low", "anthropic/claude-haiku-5.5", "small", 0.10, 0.50, "low"),
-    "claude-haiku-5.5-medium": _spec("claude-haiku-5.5-medium", "anthropic/claude-haiku-5.5", "small", 0.10, 0.50, "medium"),
-    "gemini-3.5-flash-lite-low": _spec("gemini-3.5-flash-lite-low", "google/gemini-3.5-flash-lite", "small", 0.30, 2.50, "low"),
-    "gemini-3.8-flash-low": _spec("gemini-3.8-flash-low", "google/gemini-3.8-flash", "small", 0.825, 4.125, "low"),
-    "gemini-3.8-flash-medium": _spec("gemini-3.8-flash-medium", "google/gemini-3.8-flash", "medium", 0.825, 4.125, "medium"),
-    "deepseek-v4.1-flash-1017-low": _spec("deepseek-v4.1-flash-1017-low", "deepseek/deepseek-v4.1-flash-1017", "small", 0.098, 0.294, "low"),
-    "deepseek-v4-pro-high": _spec("deepseek-v4-pro-high", "deepseek/deepseek-v4-pro-0813", "medium", 1.32, 3.96, "high"),
-    "deepseek-v4.1-flash-low": _spec("deepseek-v4.1-flash-low", "deepseek/deepseek-v4.1-flash", "small", 0.05, 0.20, "low"),
-    "nemotron-3.5-super-vl-low": _spec("nemotron-3.5-super-vl-low", "nvidia/nemotron-3.5-super-vl", "small", 0.15, 0.47, "low"),
-    # --- Mid / Workhorse ---
-    "gpt-6.1-terra-low": _spec("gpt-6.1-terra-low", "openai/gpt-6.1-terra", "medium", 1.00, 5.00, "low"),
-    "gpt-6.1-terra-medium": _spec("gpt-6.1-terra-medium", "openai/gpt-6.1-terra", "medium", 1.00, 5.00, "medium"),
-    "claude-sonnet-5.5-low": _spec("claude-sonnet-5.5-low", "anthropic/claude-sonnet-5.5", "medium", 2.00, 10.00, "low"),
-    "claude-sonnet-5.5-medium": _spec("claude-sonnet-5.5-medium", "anthropic/claude-sonnet-5.5", "medium", 2.00, 10.00, "medium"),
-    "claude-sonnet-5.5-high": _spec("claude-sonnet-5.5-high", "anthropic/claude-sonnet-5.5", "medium", 2.00, 10.00, "high"),
-    "gemini-4-hydrogen-low": _spec("gemini-4-hydrogen-low", "google/gemini-4-hydrogen", "medium", 1.50, 7.50, "low"),
-    "gemini-4-hydrogen-medium": _spec("gemini-4-hydrogen-medium", "google/gemini-4-hydrogen", "medium", 1.50, 7.50, "medium"),
-    "deepseek-v4-pro-medium": _spec("deepseek-v4-pro-medium", "deepseek/deepseek-v4-pro-0813", "medium", 1.32, 3.96, "medium"),
-    "qwen4-max-medium": _spec("qwen4-max-medium", "qwen/qwen4-max", "medium", 1.425, 4.275, "medium"),
-    # --- Frontier ---
-    "gpt-6.1-sol-low": _spec("gpt-6.1-sol-low", "openai/gpt-6.1-sol", "frontier", 2.00, 10.00, "low"),
-    "gpt-6.1-sol-medium": _spec("gpt-6.1-sol-medium", "openai/gpt-6.1-sol", "frontier", 2.00, 10.00, "medium"),
-    "gpt-6.1-sol-high": _spec("gpt-6.1-sol-high", "openai/gpt-6.1-sol", "frontier", 2.00, 10.00, "high"),
-    "gpt-6.2-sol-low": _spec("gpt-6.2-sol-low", "openai/gpt-6.2-sol", "frontier", 2.00, 10.00, "low"),
-    "gpt-6.2-sol-medium": _spec("gpt-6.2-sol-medium", "openai/gpt-6.2-sol", "frontier", 2.00, 10.00, "medium"),
-    "gpt-6.2-sol-high": _spec("gpt-6.2-sol-high", "openai/gpt-6.2-sol", "frontier", 2.00, 10.00, "high"),
-    "claude-opus-5.5-low": _spec("claude-opus-5.5-low", "anthropic/claude-opus-5.5", "frontier", 4.00, 20.00, "low"),
-    "claude-opus-5.5-medium": _spec("claude-opus-5.5-medium", "anthropic/claude-opus-5.5", "frontier", 4.00, 20.00, "medium"),
-    "claude-opus-5.5-high": _spec("claude-opus-5.5-high", "anthropic/claude-opus-5.5", "frontier", 4.00, 20.00, "high"),
-    "gemini-4-carbon-low": _spec("gemini-4-carbon-low", "google/gemini-4-carbon", "frontier", 2.00, 10.00, "low"),
-    "gemini-4-carbon-medium": _spec("gemini-4-carbon-medium", "google/gemini-4-carbon", "frontier", 2.00, 10.00, "medium"),
-    "gemini-4-neon-low": _spec("gemini-4-neon-low", "google/gemini-4-neon", "frontier", 3.00, 15.00, "low"),
-    "gemini-4-neon-medium": _spec("gemini-4-neon-medium", "google/gemini-4-neon", "frontier", 3.00, 15.00, "medium"),
-    "gemini-4-neon-high": _spec("gemini-4-neon-high", "google/gemini-4-neon", "frontier", 3.00, 15.00, "high"),
-    "grok-4.7-low": _spec("grok-4.7-low", "x-ai/grok-4.7", "frontier", 2.00, 6.00, "low"),
-    "grok-4.7-medium": _spec("grok-4.7-medium", "x-ai/grok-4.7", "frontier", 2.00, 6.00, "medium"),
-}
 
 ROSTER_OFFICIAL_15: tuple[str, ...] = (
     "gpt-6-luna-low",
@@ -415,12 +359,14 @@ def cmd_report(args: argparse.Namespace) -> None:
 
 
 def cmd_export_replay(args: argparse.Namespace) -> None:
+    from chowbench.v4.replay import export_v4_replay
+
     out = export_v4_replay(Path(args.episode), Path(args.out))
     print(f"Exported replay to {out}")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Kitchen Rush v4 K/P/R benchmark CLI")
+    parser = argparse.ArgumentParser(description="ChowBench v4 K/P/R benchmark CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     pm = sub.add_parser("build-matched", help="Build a serial control and four matched levels from shared L8 seeds")

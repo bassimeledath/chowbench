@@ -1,4 +1,4 @@
-# Kitchen Rush — anticipated objections & responses
+# ChowBench — anticipated objections & responses
 
 A living record of critiques we expect (or have heard) and how we answer them, with the supporting
 data. Keep responses honest: where a critique has a real kernel, say so and link the fix.

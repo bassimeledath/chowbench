@@ -1,4 +1,4 @@
-"""Render a Kitchen Rush sweep into a readable leaderboard + latency-tax view.
+"""Render a ChowBench sweep into a readable leaderboard + latency-tax view.
 
     python scripts/render_board.py --name starter
 
@@ -17,7 +17,7 @@ from pathlib import Path
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from kitchenrush.version import versions  # noqa: E402
+from chowbench.version import versions  # noqa: E402
 
 
 def main() -> int:
@@ -96,7 +96,7 @@ def main() -> int:
           " | KR̄ | ±95%CI | Δlat | serve% | reason/ep | $ |"
     sep = "|" + "|".join(["---"] * (hdr.count("|") - 1)) + "|"
     lines = [
-        f"# Kitchen Rush — starter leaderboard ({args.name})",
+        f"# ChowBench — starter leaderboard ({args.name})",
         "",
         f"Ruleset `{v['ruleset']}` (gen {v.get('ruleset_version')}, frozen={v.get('frozen')}) · "
         f"tokenizer `{v.get('tokenizer')}` · track RP (experimental β) · "

@@ -1,0 +1,358 @@
+{
+  "models": {
+    "claude-haiku-5.5-medium": {
+      "cache_policy": "anthropic_ephemeral_latest",
+      "context": 1000000,
+      "effort": "medium",
+      "highest": [
+        0.5,
+        2.5,
+        0.05,
+        0.625
+      ],
+      "max_tokens": 65536,
+      "model_id": "anthropic/claude-haiku-5.5",
+      "rates": [
+        0.1,
+        0.5,
+        0.01,
+        0.125
+      ],
+      "route": "anthropic",
+      "tier": "small",
+      "tool_choice": "auto"
+    },
+    "claude-opus-5.5-medium": {
+      "cache_policy": "anthropic_ephemeral_latest",
+      "context": 1000000,
+      "effort": "medium",
+      "highest": [
+        4.0,
+        20.0,
+        0.2,
+        5.0
+      ],
+      "max_tokens": 65536,
+      "model_id": "anthropic/claude-opus-5.5",
+      "rates": [
+        4.0,
+        20.0,
+        0.2,
+        5.0
+      ],
+      "route": "anthropic",
+      "tier": "frontier",
+      "tool_choice": "auto"
+    },
+    "claude-opus-5.6-medium": {
+      "cache_policy": "anthropic_ephemeral_latest",
+      "context": 1000000,
+      "effort": "medium",
+      "highest": [
+        4.0,
+        20.0,
+        0.2,
+        5.0
+      ],
+      "max_tokens": 65536,
+      "model_id": "anthropic/claude-opus-5.6",
+      "rates": [
+        4.0,
+        20.0,
+        0.2,
+        5.0
+      ],
+      "route": "anthropic",
+      "tier": "frontier",
+      "tool_choice": "auto"
+    },
+    "claude-sonnet-5.5-medium": {
+      "cache_policy": "anthropic_ephemeral_latest",
+      "context": 1000000,
+      "effort": "medium",
+      "highest": [
+        2.0,
+        10.0,
+        0.1,
+        2.5
+      ],
+      "max_tokens": 65536,
+      "model_id": "anthropic/claude-sonnet-5.5",
+      "rates": [
+        2.0,
+        10.0,
+        0.1,
+        2.5
+      ],
+      "route": "anthropic",
+      "tier": "medium",
+      "tool_choice": "auto"
+    },
+    "claude-sonnet-5.6-medium": {
+      "cache_policy": "anthropic_ephemeral_latest",
+      "context": 1000000,
+      "effort": "medium",
+      "highest": [
+        2.0,
+        10.0,
+        0.1,
+        2.5
+      ],
+      "max_tokens": 65536,
+      "model_id": "anthropic/claude-sonnet-5.6",
+      "rates": [
+        2.0,
+        10.0,
+        0.1,
+        2.5
+      ],
+      "route": "anthropic",
+      "tier": "medium",
+      "tool_choice": "auto"
+    },
+    "deepseek-v4-pro-high": {
+      "cache_policy": "none",
+      "context": 1000000,
+      "effort": "high",
+      "highest": [
+        1.122,
+        3.366,
+        0.1122,
+        0.0
+      ],
+      "max_tokens": 65536,
+      "model_id": "deepseek/deepseek-v4-pro-0813",
+      "rates": [
+        0.5808,
+        1.7424,
+        0.05808,
+        0.0
+      ],
+      "route": "alibaba",
+      "tier": "medium",
+      "tool_choice": "required"
+    },
+    "deepseek-v4.1-flash-1214-high": {
+      "cache_policy": "none",
+      "context": 1048576,
+      "effort": "high",
+      "highest": [
+        0.098,
+        0.294,
+        0.00294,
+        0.0
+      ],
+      "max_tokens": 65536,
+      "model_id": "deepseek/deepseek-v4.1-flash-1214",
+      "rates": [
+        0.098,
+        0.294,
+        0.00294,
+        0.0
+      ],
+      "route": "deepinfra/fp8",
+      "tier": "small",
+      "tool_choice": "required"
+    },
+    "gemini-3.8-flash-medium": {
+      "cache_policy": "google_ephemeral_latest",
+      "context": 1048576,
+      "effort": "medium",
+      "highest": [
+        0.75,
+        3.75,
+        0.075,
+        0.04166667
+      ],
+      "max_tokens": 65536,
+      "model_id": "google/gemini-3.8-flash",
+      "rates": [
+        0.75,
+        3.75,
+        0.075,
+        0.04166667
+      ],
+      "route": "google-ai-studio",
+      "tier": "medium",
+      "tool_choice": "required"
+    },
+    "gemini-4-hydrogen-medium": {
+      "cache_policy": "google_ephemeral_latest",
+      "context": 1048576,
+      "effort": "medium",
+      "highest": [
+        1.5,
+        7.5,
+        0.075,
+        0.08333333
+      ],
+      "max_tokens": 65536,
+      "model_id": "google/gemini-4-hydrogen",
+      "rates": [
+        1.5,
+        7.5,
+        0.075,
+        0.08333333
+      ],
+      "route": "google-ai-studio",
+      "tier": "medium",
+      "tool_choice": "required"
+    },
+    "gemini-4-neon-medium": {
+      "cache_policy": "google_ephemeral_latest",
+      "context": 1048576,
+      "effort": "medium",
+      "highest": [
+        3.0,
+        15.0,
+        0.15,
+        0.08333333
+      ],
+      "max_tokens": 65536,
+      "model_id": "google/gemini-4-neon",
+      "rates": [
+        3.0,
+        15.0,
+        0.15,
+        0.08333333
+      ],
+      "route": "google-ai-studio",
+      "tier": "frontier",
+      "tool_choice": "required"
+    },
+    "gemini-helium-medium": {
+      "cache_policy": "google_ephemeral_latest",
+      "context": 1048576,
+      "effort": "medium",
+      "highest": [
+        1.5,
+        7.5,
+        0.075,
+        0.08333333
+      ],
+      "max_tokens": 65536,
+      "model_id": "google/gemini-helium",
+      "rates": [
+        1.5,
+        7.5,
+        0.075,
+        0.08333333
+      ],
+      "route": "google-ai-studio",
+      "tier": "medium",
+      "tool_choice": "required"
+    },
+    "gpt-6-luna-medium": {
+      "cache_policy": "openai_auto",
+      "context": 1050000,
+      "effort": "medium",
+      "highest": [
+        0.2,
+        0.75,
+        0.02,
+        0.25
+      ],
+      "max_tokens": 65536,
+      "model_id": "openai/gpt-6-luna",
+      "rates": [
+        0.1,
+        0.5,
+        0.01,
+        0.125
+      ],
+      "route": "openai",
+      "tier": "small",
+      "tool_choice": "required"
+    },
+    "gpt-6.1-terra-medium": {
+      "cache_policy": "openai_auto",
+      "context": 1050000,
+      "effort": "medium",
+      "highest": [
+        2.0,
+        7.5,
+        0.1,
+        2.5
+      ],
+      "max_tokens": 65536,
+      "model_id": "openai/gpt-6.1-terra",
+      "rates": [
+        1.0,
+        5.0,
+        0.05,
+        1.25
+      ],
+      "route": "openai",
+      "tier": "medium",
+      "tool_choice": "required"
+    },
+    "gpt-6.2-sol-medium": {
+      "cache_policy": "openai_auto",
+      "context": 1050000,
+      "effort": "medium",
+      "highest": [
+        4.0,
+        15.0,
+        0.2,
+        5.0
+      ],
+      "max_tokens": 65536,
+      "model_id": "openai/gpt-6.2-sol",
+      "rates": [
+        2.0,
+        10.0,
+        0.1,
+        2.5
+      ],
+      "route": "openai",
+      "tier": "frontier",
+      "tool_choice": "required"
+    },
+    "muse-glimmer-1.5-medium": {
+      "cache_policy": "none",
+      "context": 1048576,
+      "effort": "medium",
+      "highest": [
+        0.3,
+        1.2,
+        0.04,
+        0
+      ],
+      "max_tokens": 65536,
+      "model_id": "meta/muse-glimmer-1.5",
+      "rates": [
+        0.3,
+        1.2,
+        0.04,
+        0
+      ],
+      "route": "deepinfra/fp4",
+      "tier": "small",
+      "tool_choice": "auto"
+    },
+    "nemotron-3.5-super-vl-default": {
+      "cache_policy": "none",
+      "context": 1048576,
+      "effort": null,
+      "highest": [
+        0.15,
+        0.47,
+        0.02,
+        0.0
+      ],
+      "max_tokens": 65536,
+      "model_id": "nvidia/nemotron-3.5-super-vl",
+      "rates": [
+        0.15,
+        0.47,
+        0.02,
+        0.0
+      ],
+      "route": "coreweave/nvfp4",
+      "tier": "small",
+      "tool_choice": "required"
+    }
+  },
+  "protocol_variant": "ChowBench-64K-unrestricted-v1",
+  "units": "USD per million tokens, input / output / cache read / cache write"
+}

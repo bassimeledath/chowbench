@@ -17,9 +17,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
-from kitchenrush import config
-from kitchenrush.tools import ToolCall
-from kitchenrush.v2 import environment as env
+from chowbench import config
+from chowbench.tools import ToolCall
+from chowbench.v2 import environment as env
 from complexity_ladder_v2 import make_spec as old_base, install_wait_contract, WAITS
 from concurrency_probe_v2 import serve_times
 from difficulty_sweep_v2 import VariantEngine

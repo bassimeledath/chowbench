@@ -1,4 +1,4 @@
-"""Comprehensive offline acceptance & regression test suite for Kitchen Rush v4 (zero API calls)."""
+"""Comprehensive offline acceptance & regression test suite for ChowBench v4 (zero API calls)."""
 
 from __future__ import annotations
 
@@ -13,25 +13,25 @@ import urllib.error
 from pathlib import Path
 from typing import Any
 
-from kitchenrush.v4.adapters import ModelSpec, OpenRouterToolAdapter, PolicyAdapter
-from kitchenrush.v4.calibrate import allocate_capacities, calibrate_candidate, compute_abundant_peaks
-from kitchenrush.v4.env import KitchenEnv, apply_changes_to_flat_state
-from kitchenrush.v4.exact_solver import chunk_witness_batches, replay_verify_witness, solve_parallel_cpsat
-from kitchenrush.v4.generator import (
+from chowbench.v4.adapters import ModelSpec, OpenRouterToolAdapter, PolicyAdapter
+from chowbench.v4.calibrate import allocate_capacities, calibrate_candidate, compute_abundant_peaks
+from chowbench.v4.env import KitchenEnv, apply_changes_to_flat_state
+from chowbench.v4.exact_solver import chunk_witness_batches, replay_verify_witness, solve_parallel_cpsat
+from chowbench.v4.generator import (
     UnsupportedConfiguration,
     derive_matched_p_variants,
     generate_kitchen,
     generate_matched_r_family,
     save_instance,
 )
-from kitchenrush.v4.heuristics import OfflineWitnessPolicy, SequentialPolicy, SmartOnlinePolicy
-from kitchenrush.v4.index import build_index, query_cell_summary, query_single_counted_burns
-from kitchenrush.v4.metrics import format_markdown_report, paired_bootstrap_delta, summarize_from_db
-from kitchenrush.v4.recipes import UnsupportedK, generate_ingredient_rules, generate_recipe_menu, recipe_diagnostics
-from kitchenrush.v4.record import EpisodeRecorder
-from kitchenrush.v4.replay import build_v4_replay_from_jsonl
-from kitchenrush.v4.runner import SpendLedger, create_campaign, resume_campaign, run_episode
-from kitchenrush.v4.schema import (
+from chowbench.v4.heuristics import OfflineWitnessPolicy, SequentialPolicy, SmartOnlinePolicy
+from chowbench.v4.index import build_index, query_cell_summary, query_single_counted_burns
+from chowbench.v4.metrics import format_markdown_report, paired_bootstrap_delta, summarize_from_db
+from chowbench.v4.recipes import UnsupportedK, generate_ingredient_rules, generate_recipe_menu, recipe_diagnostics
+from chowbench.v4.record import EpisodeRecorder
+from chowbench.v4.replay import build_v4_replay_from_jsonl
+from chowbench.v4.runner import SpendLedger, create_campaign, resume_campaign, run_episode
+from chowbench.v4.schema import (
     CONFIG_VERSION,
     LEVEL_PRESETS,
     PROTOCOL,
@@ -64,7 +64,7 @@ from kitchenrush.v4.schema import (
     ToolCall,
     state_at_tick_sha256,
 )
-from kitchenrush.v4.verify import verify_campaign, verify_episode
+from chowbench.v4.verify import verify_campaign, verify_episode
 
 
 def _make_handcrafted_instance(
@@ -822,7 +822,7 @@ class TestV4PersistenceVerificationAndSQLite(unittest.TestCase):
 
     def test_round2_c2_h1_h2_malformed_args_error_classification_and_missing_cost_unresolved(self) -> None:
         """Round-2 C2, H1, H2: non-object JSON args, NaN, choices:[None], >400B 503, upstream 502, missing cost unresolved_usd, truncated ledger."""
-        from kitchenrush.v4.adapters import _classify_error, _normalize_tool_call
+        from chowbench.v4.adapters import _classify_error, _normalize_tool_call
 
         # C2: non-object JSON args & NaN never crash _normalize_tool_call or KitchenEnv
         for raw_arg in ("null", "[]", "42", '"beef"', "NaN"):
@@ -1157,7 +1157,7 @@ class TestV4PersistenceVerificationAndSQLite(unittest.TestCase):
 
     def test_round3_h1_h2_h3_h4_m2_ledger_repair_policies_errors_and_speculative(self) -> None:
         """Round-3 H1 (two-step SpendLedger repair), H2 (dup held cooked & orphan dish), H3 (504/503 metadata), H4 (speculative physics), M2 (horizon clamp)."""
-        from kitchenrush.v4.adapters import _classify_error
+        from chowbench.v4.adapters import _classify_error
 
         # H1: two-step SpendLedger crash recovery (torn tail -> repair -> new append -> second reload!)
         with tempfile.TemporaryDirectory() as td:
@@ -1475,7 +1475,7 @@ class TestV4PersistenceVerificationAndSQLite(unittest.TestCase):
 
     def test_round5_h1_m1_m2_l1_l2_l3_l4_history_sanitization_transport_physics_and_polish(self) -> None:
         """Round-5 H1 (malformed/empty history sanitization), M1 (transport error_kind), M2 (physics tamper), L1-L4."""
-        from kitchenrush.v4.adapters import _classify_error, _parse_assistant_message
+        from chowbench.v4.adapters import _classify_error, _parse_assistant_message
 
         # H1 #1: malformed tool_call (missing id, missing name, invalid/non-object JSON args) sanitized in history
         calls, asst_msg, errs = _parse_assistant_message({
@@ -1611,9 +1611,9 @@ class TestV4PersistenceVerificationAndSQLite(unittest.TestCase):
 
     def test_round6_opus_h1_h2_m1_m2_m3_l1_to_l7(self) -> None:
         """Round-6 Opus audit: H1 (discard non-str state), H2 (1e999 inf JSON), M1 (crash resilience), M2 (seed determinism), M3 (policy replay check), L1-L6."""
-        from kitchenrush.v4.adapters import _parse_assistant_message
-        from kitchenrush.v4.heuristics import ReferencePolicy
-        from kitchenrush.v4.record import build_wire_http_body
+        from chowbench.v4.adapters import _parse_assistant_message
+        from chowbench.v4.heuristics import ReferencePolicy
+        from chowbench.v4.record import build_wire_http_body
 
         menu = {"R1": Recipe("R1", (RecipeItem("bun", False, None),))}
         inst = _make_handcrafted_instance(orders=(Order("O1", "R1", 0, 40),), menu=menu)
@@ -1779,9 +1779,9 @@ class TestV4PersistenceVerificationAndSQLite(unittest.TestCase):
         """Round-7 Codex audit: C1-C3, H1-H5, M1-M6, L1-L3 regressions."""
         import subprocess
         import sys
-        from kitchenrush.v4.calibrate import compute_abundant_peaks
-        from kitchenrush.v4.metrics import compute_cell_metrics
-        from kitchenrush.v4.runner import _campaign_lock
+        from chowbench.v4.calibrate import compute_abundant_peaks
+        from chowbench.v4.metrics import compute_cell_metrics
+        from chowbench.v4.runner import _campaign_lock
 
         # C1: exact solver enforces Order.deadline_tick (85 -> INFEASIBLE, 86 -> OPTIMAL + replayable)
         c1_rules = {
@@ -2045,10 +2045,10 @@ class TestV4PersistenceVerificationAndSQLite(unittest.TestCase):
         """Round-8 regressions: Codex C1-C3/H1-H3/M1-M6/L2, Opus M4/L4/L6, PR #4 v3.2 H1-H4/M1-M4."""
         import subprocess
         import sys
-        from kitchenrush.v4.adapters import _parse_assistant_message
-        from kitchenrush.v4.generator import load_instance
-        from kitchenrush.v4.heuristics import EDDPolicy
-        from kitchenrush.v4.verify import validate_certified_instance
+        from chowbench.v4.adapters import _parse_assistant_message
+        from chowbench.v4.generator import load_instance
+        from chowbench.v4.heuristics import EDDPolicy
+        from chowbench.v4.verify import validate_certified_instance
 
         # Codex C3: integer P=0, R=0 normalizes to float and round-trips through save_instance/load_instance
         inst_int, val_int = generate_kitchen(1, 0, 0, seed=43001, max_candidates=30, time_limit_s=5.0)
@@ -2231,7 +2231,7 @@ class TestV4PersistenceVerificationAndSQLite(unittest.TestCase):
         # PR #4 H2 + M4: official-15 roster & unbounded nkpr_for_level(L) monotonicity (L1..L20)
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
         import run_v4 as rv4
-        from kitchenrush.v4.schema import nkpr_for_level
+        from chowbench.v4.schema import nkpr_for_level
         self.assertEqual(len(rv4.resolve_model_keys("official-15")), 15)
         ns = [nkpr_for_level(i)["N"] for i in range(1, 21)]
         ks = [nkpr_for_level(i)["K"] for i in range(1, 21)]
@@ -2246,9 +2246,9 @@ class TestV4PersistenceVerificationAndSQLite(unittest.TestCase):
     def test_v4_difficulty_ladder_monotonicity(self) -> None:
         """CI gate: verify pure (N, K, P, R) monotonicity, BoundedWIP concurrency ladder (L1..L5), 1D P-sweep, and L10/L20."""
         import statistics
-        from kitchenrush.v4.generator import generate_level_kitchen, generate_nkpr_kitchen
-        from kitchenrush.v4.heuristics import BoundedWIPOraclePolicy, make_online_policy, measure_min_wip_required
-        from kitchenrush.v4.schema import (
+        from chowbench.v4.generator import generate_level_kitchen, generate_nkpr_kitchen
+        from chowbench.v4.heuristics import BoundedWIPOraclePolicy, make_online_policy, measure_min_wip_required
+        from chowbench.v4.schema import (
             NKPR_COOK_MAX_TICKS,
             NKPR_COOK_MIN_TICKS,
             burn_window_for_p,
@@ -2256,7 +2256,7 @@ class TestV4PersistenceVerificationAndSQLite(unittest.TestCase):
             max_actions_for_n,
             nkpr_for_level,
         )
-        from kitchenrush.v4.verify import validate_certified_instance
+        from chowbench.v4.verify import validate_certified_instance
 
         # Verify LEVEL_PRESETS and nkpr_for_level have zero hidden knobs beyond (N, K, P, R, label)
         for lv, spec in LEVEL_PRESETS.items():
@@ -2457,9 +2457,9 @@ class TestV4PersistenceVerificationAndSQLite(unittest.TestCase):
     def test_level_ladder_verify_roundtrip_and_solo_l_setdefault_fix(self) -> None:
         """Verify NKPR_CERTIFIED full episode/campaign/index roundtrip (incl. BoundedWIPOraclePolicy & L10) + tamper checks + KPR solo_L fix."""
         from dataclasses import replace
-        from kitchenrush.v4.generator import generate_level_kitchen
-        from kitchenrush.v4.heuristics import BoundedWIPOraclePolicy, make_online_policy
-        from kitchenrush.v4.verify import validate_certified_instance
+        from chowbench.v4.generator import generate_level_kitchen
+        from chowbench.v4.heuristics import BoundedWIPOraclePolicy, make_online_policy
+        from chowbench.v4.verify import validate_certified_instance
 
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -2515,14 +2515,14 @@ class TestV4PersistenceVerificationAndSQLite(unittest.TestCase):
 
     def test_empty_turn_nudge_and_more_orders_pending(self) -> None:
         """Verify build_followup_delta injects a continuation nudge after an empty turn and dynamic_state exposes more_orders_pending safely."""
-        from kitchenrush.v4.adapters import build_followup_delta
-        from kitchenrush.v4.generator import generate_level_kitchen
-        from kitchenrush.v4.schema import RULES_TEXT
+        from chowbench.v4.adapters import build_followup_delta
+        from chowbench.v4.generator import generate_level_kitchen
+        from chowbench.v4.schema import RULES_TEXT
 
         self.assertIn("more_orders_pending=true", RULES_TEXT)
         self.assertIn("wait(seconds)", RULES_TEXT)
         self.assertNotIn("interrupts automatically as soon as a new order arrives", RULES_TEXT)
-        from kitchenrush.v4.schema import deadline_pad_for_p
+        from chowbench.v4.schema import deadline_pad_for_p
         self.assertEqual(deadline_pad_for_p(0.0), deadline_pad_for_p(1e-6))
 
         inst, _ = generate_level_kitchen("L2", 98500)

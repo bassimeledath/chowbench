@@ -7,10 +7,10 @@ import zipfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from kitchenrush.v2.environment import generate
-from kitchenrush.v2.evaluation import run_episode
-from kitchenrush.v2.ledger import Ledger
-from kitchenrush.v2.providers import Client, Model
+from chowbench.v2.environment import generate
+from chowbench.v2.evaluation import run_episode
+from chowbench.v2.ledger import Ledger
+from chowbench.v2.providers import Client, Model
 
 real = Path.cwd()
 
@@ -169,7 +169,7 @@ with TemporaryDirectory() as td:
     else:
         raise AssertionError("archived runner tamper passed")
     source_path.write_bytes(original_source)
-    core_path = r / "src/kitchenrush/v2/environment.py"
+    core_path = r / "src/chowbench/v2/environment.py"
     original_core = core_path.read_bytes()
     core_path.write_bytes(original_core + b"\n# Tampered core.\n")
     try:
@@ -294,7 +294,7 @@ with TemporaryDirectory() as td:
             calls = 0
 
             def evaluate(self, payload):
-                from kitchenrush.v2.providers import ProviderError
+                from chowbench.v2.providers import ProviderError
 
                 self.calls += 1
                 if self.calls == 2:

@@ -6,10 +6,10 @@ from dataclasses import replace
 
 import pytest
 
-from kitchenrush import config
-from kitchenrush.engine import CookJob
-from kitchenrush.tools import ToolCall
-from kitchenrush.v2.environment import (
+from chowbench import config
+from chowbench.engine import CookJob
+from chowbench.tools import ToolCall
+from chowbench.v2.environment import (
     Engine,
     candidates,
     decision,
@@ -23,9 +23,9 @@ from kitchenrush.v2.environment import (
     scripted_episode,
     verify_replay,
 )
-from kitchenrush.v2.evaluation import run_episode
-from kitchenrush.v2.ledger import BudgetExceeded, Ledger
-from kitchenrush.v2.providers import Client, Model, reservation_tariffs
+from chowbench.v2.evaluation import run_episode
+from chowbench.v2.ledger import BudgetExceeded, Ledger
+from chowbench.v2.providers import Client, Model, reservation_tariffs
 
 
 def test_reservation_tariffs_include_long_context_and_long_cache_write():
@@ -285,7 +285,7 @@ def test_no_money_means_no_dispatch(tmp_path):
 
 
 def test_transport_error_is_quarantined_and_reserved(tmp_path):
-    from kitchenrush.v2.providers import ProviderError
+    from chowbench.v2.providers import ProviderError
 
     client = FakeClient([ProviderError("test disconnect")])
     ledger = Ledger(tmp_path / "ledger.sqlite")
@@ -303,7 +303,7 @@ def test_transport_error_is_quarantined_and_reserved(tmp_path):
 
 
 def test_b80_does_not_interpolate_or_use_cost_censored_cells():
-    from kitchenrush.v2.analysis import summarize
+    from chowbench.v2.analysis import summarize
 
     episodes = []
     for budget, q in [(512, 70), (2048, 85), (8192, 100)]:
@@ -330,8 +330,8 @@ def test_b80_does_not_interpolate_or_use_cost_censored_cells():
 
 
 def test_changed_requirement_pair_changes_needed_action():
-    from kitchenrush.engine import Component
-    from kitchenrush.v2.environment import RecipeReader
+    from chowbench.engine import Component
+    from chowbench.v2.environment import RecipeReader
 
     spec = generate(77)
     first = spec.orders[0]
@@ -416,14 +416,14 @@ def test_operational_stop_is_unscored_and_prior_liability_immutable(tmp_path):
     assert ledger.used() == 0.999999999 and ledger.used("stop") == 0
     with pytest.raises(ValueError, match="prior spending"):
         Ledger(tmp_path / "ledger.sqlite", cap=1, opening_balance=0)
-    from kitchenrush.v2.analysis import summarize
+    from chowbench.v2.analysis import summarize
 
     with pytest.raises(ValueError):
         summarize([ep])
 
 
 def test_uncertainty_requires_multiple_seeds_within_each_family():
-    from kitchenrush.v2.analysis import summarize
+    from chowbench.v2.analysis import summarize
 
     episodes = [
         dict(
@@ -492,8 +492,8 @@ def test_profiles_are_split_isolated_and_public():
 
 
 def test_same_card_requires_different_preparation_under_public_profiles():
-    from kitchenrush.engine import Component
-    from kitchenrush.v2.environment import RecipeReader
+    from chowbench.engine import Component
+    from chowbench.v2.environment import RecipeReader
 
     original = copy.deepcopy(config.INGREDIENTS)
     spec = generate(42)
@@ -531,7 +531,7 @@ def test_profile_extremes_remain_solvable_and_replayable(cook_time, burn_window,
 
 
 def test_profile_timers_control_actual_ready_and_burn_events():
-    from kitchenrush.engine import Component
+    from chowbench.engine import Component
 
     spec = generate(42)
     engines = []

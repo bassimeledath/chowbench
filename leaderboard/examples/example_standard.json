@@ -17,7 +17,7 @@
     "open_weights": false
   },
   "harness": {
-    "command": "kitchenrush bench --model gemini:gemini-3.5-flash --no-reasoning --track rt",
+    "command": "chowbench bench --model gemini:gemini-3.5-flash --no-reasoning --track rt",
     "temperature": 0.2,
     "tool_choice": "required",
     "attempts": 1,
@@ -44,6 +44,6 @@
   "methodology": {
     "notes": "Illustrative example (not an official result). Single-tier, few seeds for demo only.",
     "cost_method": "pending prices.yaml",
-    "contamination_declaration": "No training on Kitchen Rush instances; canary GUID not present in any prompt."
+    "contamination_declaration": "No training on ChowBench instances; canary GUID not present in any prompt."
   }
 }

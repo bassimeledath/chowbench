@@ -1,4 +1,4 @@
-# Kitchen Rush v2 — audited results
+# ChowBench v2 — audited results
 
 **CANARY ONLY.**
 

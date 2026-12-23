@@ -4,10 +4,10 @@ from copy import deepcopy
 from dataclasses import replace
 from unittest import TestCase
 
-from kitchenrush.v4.exact_solver import replay_verify_witness
-from kitchenrush.v4.matched import generate_matched_family
-from kitchenrush.v4.schema import ToolCall
-from kitchenrush.v4.verify import validate_certified_instance
+from chowbench.v4.exact_solver import replay_verify_witness
+from chowbench.v4.matched import generate_matched_family
+from chowbench.v4.schema import ToolCall
+from chowbench.v4.verify import validate_certified_instance
 
 
 class TestMatched(TestCase):
@@ -84,6 +84,57 @@ class TestMatched(TestCase):
         bad["requested"]["deadline_pad"] -= 1
         self.assertTrue(validate_certified_instance(k, bad))
 
+    def test_reliability_and_resource_denominators(self):
+        import sys
+        from pathlib import Path
+
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+        import matched_campaign as campaign
+
+        win = dict(
+            requested=16,
+            served=16,
+            full_clear=True,
+            turns=8,
+            tool_calls=40,
+            invalids=1,
+            burns=0,
+            empty_turns=0,
+            truncated_turns=0,
+            usage_total=dict(input_tokens=800, output_tokens=400),
+            usage_complete=True,
+            cost_total=dict(reported_usd=2),
+            cost_complete=True,
+        )
+        loss = dict(
+            win,
+            served=15,
+            full_clear=False,
+            turns=4,
+            tool_calls=10,
+            cost_total=dict(reported_usd=1),
+        )
+        cell = campaign.level_metrics([win, loss], 3, offline=False)
+        self.assertEqual(cell["missing"], 1)
+        self.assertEqual(cell["full_success_rate"], 0.5)
+        self.assertEqual(cell["missed_tasks_per_workload"], 0.5)
+        self.assertEqual(cell["one_miss_workloads"], 1)
+        self.assertEqual(cell["usd_per_workload"], 1.5)
+        self.assertEqual(cell["usd_per_success"], 3)
+        self.assertEqual(cell["output_tokens_per_success"], 800)
+        self.assertEqual(cell["output_tokens_per_assigned_task"], 25)
+        self.assertEqual(cell["turns_per_workload"], 6)
+        self.assertEqual(cell["turns_per_assigned_task"], 12 / 32)
+        self.assertEqual(cell["invalids_per_100_attempts"], 4)
+        self.assertIsNone(campaign.level_metrics([loss], 1, offline=False)["usd_per_success"])
+        incomplete = dict(loss, cost_complete=False, usage_complete=False)
+        cell = campaign.level_metrics([win, incomplete], 2, offline=False)
+        self.assertIsNone(cell["usd_per_success"])
+        self.assertIsNone(cell["output_tokens_per_workload"])
+        pair = campaign.paired_success({1: 1, 2: 0, 3: 1}, {1: 0, 2: 1, 4: 0})
+        self.assertEqual((pair["n"], pair["first_only"], pair["second_only"]), (2, 1, 1))
+        self.assertEqual(pair["delta"], 0)
+
     def test_matched_rehearsal_and_live_guard(self):
         import io
         import json
@@ -125,11 +176,12 @@ class TestMatched(TestCase):
             self.assertEqual(report["paid"], 0)
             model = report["models"]["policy:sequential"]
             self.assertEqual(model["L0"]["clears"], 1)
-            self.assertAlmostEqual(
-                model["score"], sum(model[s]["mean"] for s in campaign.SCORED) / 4
-            )
-            from kitchenrush.v4.index import build_index, query_cell_summary
-            from kitchenrush.v4.metrics import format_markdown_report, summarize_from_db
+            self.assertNotIn("score", model)
+            self.assertEqual(model["L0"]["full_success_rate"], 1)
+            self.assertIsNone(model["L0"]["output_tokens_per_success"])
+            self.assertEqual(model["success_rate_drops"]["L2 minus L4"]["n"], 1)
+            from chowbench.v4.index import build_index, query_cell_summary
+            from chowbench.v4.metrics import format_markdown_report, summarize_from_db
 
             db = build_index([args.out], bank / "instances", bank / "index.sqlite")
             summary = summarize_from_db(db)
@@ -142,7 +194,7 @@ class TestMatched(TestCase):
                 campaign.paired_difference({1: 0.5, 2: 0.6}, {2: 0.1, 3: 0.1}),
                 dict(n=1, delta=0.5, ci95=None),
             )
-            # A missing scored episode must suppress the composite without fabricating a zero.
+            # A missing episode is absent from both the level and its matched pairs.
             missing = next(
                 r
                 for r in campaign.read(args.out / "manifest.json")["planned_episodes"]
@@ -154,8 +206,9 @@ class TestMatched(TestCase):
             with redirect_stdout(result):
                 campaign.report(args)
             partial = json.loads(result.getvalue())["models"]["policy:sequential"]
-            self.assertIsNone(partial["score"])
-            self.assertIsNone(partial["L3"]["mean"])
+            self.assertEqual(partial["success_rate_drops"]["L2 minus L3"]["n"], 0)
+            self.assertIsNone(partial["L3"]["full_success_rate"])
+            self.assertEqual(partial["L3"]["missing"], 1)
             self.assertEqual(partial["L3"]["n"], 0)
 
             # Avoid ambiguity when L1 and L2 share identical observations at t=0.
@@ -193,7 +246,7 @@ class TestMatched(TestCase):
                 campaign.resume(args)
 
     def test_wait_is_progress_and_wakes_at_first_arrival(self):
-        from kitchenrush.v4.env import KitchenEnv
+        from chowbench.v4.env import KitchenEnv
 
         k, _ = self.family["L1"]
         env = KitchenEnv(k, early_stop=True, max_turns=240, max_actions=240)

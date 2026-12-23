@@ -1,4 +1,4 @@
-# Kitchen Rush — starter leaderboard (starter)
+# ChowBench — starter leaderboard (starter)
 
 Ruleset `33034952fa7f` (gen 1.0, frozen=True) · tokenizer `tiktoken-cl100k_base-v1` · track RP (experimental β) · 576 episodes · total $67.68
 

@@ -1,4 +1,4 @@
-# Kitchen Rush v3: Unified Parametric Benchmark & 3-Tier Calibration Report
+# ChowBench v3: Unified Parametric Benchmark & 3-Tier Calibration Report
 
 **Branch:** `v3-unified` (branched off `codex/kitchen-rush-frontier-pilot-v2`)  
 **Protocol:** `kitchen-rush-v3-unified-batched`  
@@ -8,7 +8,7 @@
 
 ## 1. Architecture Summary
 
-Kitchen Rush v3 consolidates the three disjoint v2 level scripts (`environment.py`, `overlap_gap_v2.py`, `extreme_sol_kitchens_20260926.py`) and `VariantEngine` into a single minimal package under `src/kitchenrush/v3/`:
+ChowBench v3 consolidates the three disjoint v2 level scripts (`environment.py`, `overlap_gap_v2.py`, `extreme_sol_kitchens_20260926.py`) and `VariantEngine` into a single minimal package under `src/chowbench/v3/`:
 
 - **One Unified Engine & Parametric Generator (`env.py`):** One integer complexity dial `D >= 1` scales orders (`2 → 6+`), burners (`2 → 4+`), cook times, burn windows, station shuffling (`D >= 3`), staggered hidden mid-episode arrivals (`D >= 2`), and deadline slack anchored directly to a verified pipelined witness (`+70% → +5%`).
 - **Procedural "Infinite Kitchen" Rules:** Every cookable ingredient (`patty`, `broth_base`, `mushroom`, `noodles`, `egg`) randomizes `cookable_from ∈ {RAW, CHOPPED}`, `cook_time`, and `burn_window` per seed—defeating fixed preparation scripts.

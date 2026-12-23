@@ -1,5 +1,7 @@
 # Matched evaluation plan
 
+> Historical pilot. The [full-clear protocol](FULL_CLEAR.md) supersedes this design for Phase 1.
+
 [PR #6](https://github.com/bassimeledath/kitchen-rush/pull/6) is a proposal.
 The private preview has a **$0 cap**. No evaluation kitchen has been sent to a
 provider. The [design](MATCHED_LEVELS.md) uses one serial diagnostic and four
@@ -26,34 +28,61 @@ DeepSeek [maps medium to high](https://api-docs.deepseek.com/api/create-response
 Request high explicitly for Pro and use the dated Flash release. The route can
 affect actual effort and tool handling. Effort labels are provider-specific.
 The estimand is performance of each configured system. Earlier Luna runs on
-the same L0 scored 4/8 at low and 8/8 at high. One pair suggests sensitivity
+the same L0 delivered 4/8 at low and 8/8 at high. One pair suggests sensitivity
 to effort. It cannot estimate an effort effect. Retain the original low setting
-without selecting configurations on observed scores.
+without selecting configurations on observed outcomes.
 
-## Scoring and uncertainty
+## Outcomes and uncertainty
 
-- Use one independent history per configuration, family and setting. Twenty
-  families × 12 configurations × 5 settings gives 1,200 episodes, including
-  240 controls. Each family requests 56 scored orders and eight control orders
-  per configuration. Keep 16,384 output tokens per response, up to eight native
-  tool calls and 30 actions and 30 turns per order (240 or 480 each).
-- Average served / requested by family within level. Weight L1–L4 equally.
-  Report L0 separately. Show full clears, sample sizes, missingness, cost per
-  served order, burns, invalids and truncations alongside the scores. Serving
-  only easy orders can improve partial credit. The prompt still asks for a full
-  clear. A cheap partial shift or a stall is distinguishable from a clean finish.
-- Count gameplay stalls under the fixed interface. Infrastructure failures and
-  budget stops are missing. Retain their bills in total spend. Withhold an
-  aggregate until every scored cell is present. No best-of retries. Report
-  paired differences on shared families with the actual number of pairs.
-- Resample whole paired families 10,000 times with seed 20261212. Use percentile
-  95% intervals for adjacent levels and differences between configurations.
-  These are descriptive. One draw per cell cannot separate model randomness
-  from family variation. A single clear moves a 20-family clear rate by five
-  percentage points. Treat smaller panels as exploratory.
-- Freeze the order and use the same prefix for all configurations at any spending
-  checkpoint. Keep those episodes in the final analysis. Do not replace difficult
-  families, drop failed attempts, retune levels or switch efforts based on scores.
+For each configuration and level, ask **how often does it finish everything
+on time, and what does successful execution cost?** A workload is one kitchen
+episode. A task is one assigned order. Give each episode a fresh history. The
+20-family bank contains 1,200 planned episodes across 12 configurations and
+five settings. A ten-family prefix contains 600. L0 is a separate diagnostic.
+
+- **Full success rate** is the number of verified, evaluable workloads with
+  every task delivered on time divided by the number of evaluable workloads.
+  Recovery is allowed. Show the fraction, 95% Wilson interval, planned count
+  and missing count. Report each level separately with no combined ranking.
+- **Sensitivity to timing** is L2 minus L4 full success on shared families.
+  Multiply the difference by 100 for percentage points. Show how often each
+  side alone succeeded. The two timing margins change together. Also show
+  adjacent comparisons and compare systems within each setting.
+- **Failure severity** is the mean number of uncompleted tasks over all
+  evaluable workloads, including zeros, alongside the count missing exactly
+  one. Partial progress can reward abandoning hard tasks. Use it to explain
+  ties and floor effects. Eight and sixteen tasks give different exposure
+  to failure. Check the first eight tasks separately when analyzing duration.
+- **Cost per success** divides the sum of provider charges across evaluable
+  workloads, including unsuccessful ones, by the number of full successes.
+  Do the same for reported output tokens. Both are undefined at zero successes.
+  Always show mean dollars, input tokens, output tokens and turns per workload,
+  including failures. Suppress unavailable values. Cache prices, reasoning
+  settings, tokenizers, truncation and early termination affect comparisons.
+  Output already uses the provider's completion total. Never add reasoning twice.
+- **Interaction** counts one response passed to the simulator as one turn,
+  including empty responses. The chef attempts up to eight calls sequentially.
+  A cancelled call never starts. Report attempts per turn, invalid attempts per
+  100 attempts, burns, empty turns and truncated turns separately. Divide turns
+  and generated tokens by all assigned tasks for a length adjustment. These
+  ratios do not attribute decisions to individual tasks.
+- Keep the 16,384-token response limit and separate episode caps of 30 actions
+  and 30 turns per assigned task. A verified gameplay stall, context overflow
+  or harness limit is a non-success. Provider failures, spending stops and
+  unverifiable logs are missing. Include settled charges in the campaign bill
+  and reconcile unsettled amounts separately. No best-of retries.
+- Resample whole shared families 10,000 times with seed 20261212 for descriptive
+  percentile intervals on paired differences. Suppress degenerate intervals
+  when every paired difference is identical. Show pair counts and coverage.
+  One draw per cell mixes model randomness with family variation. With ten
+  families one success moves a rate by ten points. Avoid close rankings.
+- Freeze the family order and apply the same prefix to every configuration.
+  Retain the earlier episodes at each checkpoint. Do not replace families or
+  tune settings after observing results. Adaptive stopping limits inference.
+
+The matched report command implements these per-level summaries. The general
+v4 index and historical reports have their own definitions. The first-eight
+analysis requires the order event traces.
 
 ## Offline verification
 
@@ -93,7 +122,7 @@ Pro finished 9/16 in 64 turns at $0.77. Its first seven turns each exhausted
 16,384 output tokens without a tool call. All seven are included. Flash had
 one truncated turn and Nemotron two. This is material evidence of a tool-use
 and output-budget interaction. Disclose it alongside results. Dropping Pro
-would reduce the base estimate to $811, but selecting on the observed score
+would reduce the base estimate to $811, but selecting on observed outcomes
 would compromise the comparison. Freeze eligibility before funding.
 
 ### All twelve configurations

@@ -13,9 +13,9 @@ from pathlib import Path
 import continue_extreme_sol_20260926 as prior_stream
 import extreme_sol_kitchens_20260926 as kitchens
 import run_diverse_complexity_pilot_20260926 as base
-from kitchenrush.tools import ToolCall
-from kitchenrush.v2.ledger import BudgetExceeded, Ledger, units
-from kitchenrush.v2.providers import Model, ProviderError, load_env
+from chowbench.tools import ToolCall
+from chowbench.v2.ledger import BudgetExceeded, Ledger, units
+from chowbench.v2.providers import Model, ProviderError, load_env
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "severe-replication-20260928"
@@ -52,7 +52,7 @@ def source_files():
              ROOT / "scripts/concurrency_probe_v2.py",
              ROOT / "scripts/tune_probe_v2.py", MODEL_SOURCE,
              CAMPAIGN, KITCHENS, DATA / "exclusions.json"]
-    paths += sorted((ROOT / "src/kitchenrush").rglob("*.py"))
+    paths += sorted((ROOT / "src/chowbench").rglob("*.py"))
     return {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
             for path in paths}
 

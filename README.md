@@ -1,144 +1,128 @@
-<img src="assets/kitchen-rush-logo.png" alt="Kitchen Rush" width="420">
+<img src="assets/chowbench-logo.png" alt="ChowBench" width="360">
 
-**How much useful work can a model complete with a limited allowance?**
+**How complex a job can an AI agent reliably finish, and what does it cost?**
 
-Kitchen Rush is a reproducible kitchen task for evaluating model action selection.
-Give models the same orders, rules and possible actions. Limit their resources. Measure
-what gets completed and what it costs.
+ChowBench puts one AI agent in charge of a kitchen. It uses tools to prepare dishes, juggles orders as they arrive and decides what can wait. Serve 15 orders perfectly and miss the 16th by a second, and the whole kitchen fails.
 
-**V2 is being validated.** A roster canary exposed an overly restrictive per-request token
-ceiling and incomplete operational tariff reservations. Both are corrected; the revised
-configuration has passed its six-configuration canary: 150 requests independently audited.
-The 29-configuration checkpoint has started but paused after an OpenRouter funding rejection;
-its unfinished runs are unranked. Earlier runs remain diagnostic,
-with every charge retained in the $200 total. [V1 results are archived](README.v1.md).
+[Results](#results) · [Game and rules](#game-and-rules) · [Calibration](#calibration) · [Try it](#try-it) · [Submit results](#submit-results) · [Contribute](#contribute)
 
-### Experimental v4 calibration
+## Results
 
-[Matched kitchens](docs/v4/MATCHED_LEVELS.md) measure how much work one chef
-finishes as orders overlap. First double the shift length. Then replay the same
-16 orders with tighter pickup and delivery windows. Report the share served
-across L1–L4, full clears and cost per order served. L0 separately checks a
-kitchen with a proven serial solution. The [evaluation plan](docs/v4/MATCHED_CAMPAIGN.md)
-covers the 12 configurations and pilot costs. The full evaluation has not started.
+We ran **16 models across 960 games**. At each level, every model played the same 15 kitchens once. One missed order ends the game.
 
-## V2 benchmark
+[![ChowBench results for 16 models across four levels. Opus 5.6 had the highest Level 4 win rate at 53%. DeepSeek V4.1 Flash had the lowest cost per win at every level.](assets/chowbench-results.png)](assets/chowbench-results.png)
 
-### Three ideas
+[Results CSV with 95% Wilson intervals](docs/chowbench-results.csv) · [Model settings](docs/v4/full-clear-roster.json) · [Replays](ui/buttercup/README.md)
 
-1. **Useful work.** Complete requested orders through valid actions. Wrong choices cost
-   game time and reduce quality. All models choose from the same candidates, including
-   illegal actions and explicit waits. One action executes before the next observation.
-2. **Limited budgets.** Compare quality at dollar allowances across model architectures.
-   Separately measure quality under generation-token allowances where accounting is
-   comparable. Reasoning, actions and recovery consume the episode's resources.
-3. **Unfamiliar kitchens.** Recipes, preparation requirements and cooking timers vary.
-   Stable operations must be applied to new combinations. Read the rules; a fixed recipe
-   script is insufficient. The generator remains learnable and is not memorization-proof.
+- **Win rate** = games in which every order was served on time ÷ games played.
+- **Cost per win** = total API spend on wins and losses ÷ wins. A dash means the model never won at that level.
 
-Inference pauses the kitchen. Actions and waits still advance cooking, burning and order
-expiry. API/network speed does not affect scores or public charts.
+Read the two together. On Level 4, DeepSeek V4.1 Flash cost 37¢ per win and Claude Opus 5.6 cost $1.49. Flash won 7% of games and Opus won 53%. On Level 2, GPT-6.2 Sol and Gemini 4 Neon both won every game, so the cost difference is easier to interpret. A win cost 83¢ with Sol and 43¢ with Neon.
 
-## One task, two resource views
+<details>
+<summary>Evaluation settings and limitations</summary>
 
-Jev and generative models share the action-selection task. Jev returns a typed choice;
-generative models return the selected action as JSON. Neither receives a planner, legality
-filter, automatic repair or hidden future orders. Shared automatic walking is disclosed
-assistance. This evaluates action selection, not unconstrained tool-argument generation.
+We requested medium reasoning for 13 models, high for both DeepSeek models, and the provider default for Nemotron. Effort labels vary across providers. Each response could contain up to 65,536 output tokens, including reasoning where applicable. The harness imposed no separate limit on the number of tool calls per response.
 
-**Dollar view:** execute a selected action only if cumulative actual inference charges fit
-the episode allowance. The first response crossing it is paid and archived, but not executed.
-Actual cost therefore includes a possible extra boundary request. Compare quality against
-known costs across every attempt of a scheduled job. Show unresolved charges separately;
-only resolved-cost points enter the empirical Pareto frontier. Equal dollars do not mean equal compute.
+The table includes 378 wins across 23,345 model responses. We counted charges for truncated replies, cache reads and writes, and all losing games. We excluded unscored infrastructure interruptions and reconciled their charges separately. The first missed order ends a game, so a fast failure can be cheap. Cost per win measures observed spend across this workload. It does not predict the cost of retrying a particular kitchen.
 
-**Token view:** enforce an episode allowance of generated tokens, including reported reasoning
-once. Input tokens are reported separately and included in cost. Jev has no token-efficiency
-rank until compatible counting and enforcement are established; it remains eligible for the
-shared dollar view. Provider failures are unscored and reported with their spending.
+One win moves the rate by 6.7 percentage points. The [protocol](docs/v4/FULL_CLEAR.md) explains level selection, stopping rules and what the sample can support.
 
-**B80** is the smallest tested token allowance reaching mean quality 80. Conservative B80
-requires the lower 95% confidence bound to reach 80. No interpolation; report “not reached
-within tested budgets” when appropriate. A dollar backstop that cuts a token run short makes
-it cost-censored and ineligible to establish B80. Cells containing replacement attempts are
-also ineligible: a restarted wallet cannot prove the whole job fit the original token allowance.
+</details>
 
-## Scoring
+## Game and rules
 
-For each kitchen, with three requested orders:
+The agent sees the menu, active orders and deadlines, its four hand slots, the appliances and the game clock. It receives text and tool schemas. Future orders, the level number and the reference solution are hidden.
+
+Imagine a carrot that takes 42 seconds to cook. The dish is due at second 116. Picking up the carrot takes one second, plating takes two and serving takes one. Cooking must start by second **70**. The kitchen can already be lost while every individual tool call still looks valid.
+
+| Tool | Kitchen time | Effect |
+| --- | ---: | --- |
+| `collect` | 1 s | Pick up an ingredient for an active order. |
+| `chop` | 2 s | Prepare a held ingredient if the recipe requires it. |
+| `cook` | 1 s | Start cooking in a free appliance slot. The chef can do other work while it cooks. |
+| `collect_cooked` | 1 s | Pick up cooked food before it burns. This frees the appliance slot. |
+| `plate` | 2 s | Combine the exact prepared ingredients for an active recipe. Extra loose ingredients block plating. |
+| `serve` | 1 s | Deliver the matching dish. Finishing exactly on the deadline counts. |
+| `discard` | 1 s | Drop a held ingredient or dish. |
+| `wait` | 1–120 s | Advance time. A new order wakes the agent early. |
+
+**The clock pauses during inference.** Only executed actions advance kitchen time. Four hand slots fit the largest recipe. The agent can prepare food only for visible, unmatched orders.
+
+**A batch runs in sequence.** A model may return one or more tool calls in a reply. A new order, a burn, an invalid call or the end of the game cancels the remaining calls. Food becoming ready does not interrupt a batch. Trying to pick it up too early costs three seconds. Burnt food disappears. Either mistake can be recoverable.
+
+**The first missed order ends the game.** A kitchen also stops after 12 consecutive decisions without progress, or when the action or decision count reaches `max(160, 30 × orders)`. Successful waits count as progress.
+
+## Calibration
+
+Each scored level adds four orders. The optional, unscored L0 checks whether a model can execute a simple plan one order at a time. We selected stages 2, 4, 6 and 8 from [Phuc Nguyen’s generator](https://github.com/bassimeledath/chowbench/pull/5) to cover short jobs through sustained scheduling pressure.
+
+| Level | Stage | Orders | Waves × orders | Prep steps per dish | Pickup window | Delivery margin |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| L0 · unscored | 1 | 2 | 1 × 2 | 2 | 18 s | 32 s or serial rule |
+| L1 | 2 | 4 | 2 × 2 | 3 | 12 s | 26 s |
+| L2 | 4 | 8 | 4 × 2 | 5 | 6 s | 15 s |
+| L3 | 6 | 12 | 4 × 3 | 5 | 4 s | 10 s |
+| L4 | 8 | 16 | 4 × 4 | 5 | 3 s | 6 s |
+
+Prep counts chopping and cooking operations. The pickup window runs from ready to burnt. The delivery margin is added to each delivery time in a reference schedule. L0 also allows at least 15 seconds beyond each delivery in a serial solution.
+
+**Can every kitchen be solved?** We checked all 60 scored kitchens. We replayed a valid solution, then verified that a solver using only the information available during play could finish under the final rules. Every kitchen had a solution using one call at a time. Batching is optional. The checks select for kitchens this solver can handle.
+
+<details>
+<summary>How the generator scales difficulty and what it guarantees</summary>
+
+For stage `j`, the generator sets the following parameters.
 
 ```text
-quality = 100 × max(0, (completed orders − 0.1 × invalid actions) / 3)
+Orders              N = 2j
+Prep steps per dish   = min(j, 4) + 1
+Time pressure       P = (j − 1) / (j + 1.6)
+Appliance scarcity  R = 0.88 × (j − 1) / (j + 2)
 ```
 
-Two completed orders and one invalid action score **63.3**. Also report raw completion and
-invalid-action counts. Unfinished orders receive no credit. Token waste reduces the work
-possible within the allowance; it does not receive a second arbitrary quality penalty.
+The two pressures rise smoothly and map to discrete times and appliance counts. Each ingredient takes one second to collect. Each prep step takes two seconds of chef time (a chop or a start and a pickup). Plating and serving take three seconds. With 2–4 ingredients per dish, the bounds on mandatory work are **18–22, 44–52, 120–136, 180–204 and 240–272 seconds** from L0 to L4.
 
-Average repeated trials within kitchens, then kitchens within each size family, then weight
-families equally. Uncertainty resamples kitchens within families; small samples remain
-exploratory. Every episode must reproduce its actions, frames and final score exactly.
+These ranges never overlap. More hands-on work is guaranteed. A particular model’s failure rate need not increase at every step. Menus, capacities and orders can change across levels.
 
-## Validation before rankings
+</details>
 
-Offline tests cover the engine, resource accounting, replay and failure handling.
-[A clean checkout passed 191 Python tests and the replay accounting suite](data/v2/release-r2/clean-checkout-validation-20260917.json), without local run files or credentials.
-An independent offline study exercised 1,200
-kitchens and replayed three policies on each: a public-rule reader completed all perfectly;
-a table containing every recipe but fixed preparation/timing averaged 24.7 quality. A stronger
-controller with adaptive timing reached 82.6. These results expose brittle scripts and also
-show that within-environment specialization remains possible.
+## Try it
 
-The release sequence is a six-configuration canary, full-roster canaries, matched dollar and
-token sweeps, repeated trials, then fresh confirmation. A second main seed per family follows
-if funds allow. All prior charges, failed-attempt
-liability and boundary responses count toward the $200 operational ceiling. Unsupported
-configurations remain explicitly listed. Token coverage precedes additional dollar-only depth.
+Generate and verify one L1 kitchen locally from the repository root. This uses Python 3.12 and the local solver. No API key or model call is needed.
 
-## First validation results
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[v4]' 'ortools==9.15.6755'
+PYTHONPATH=scripts python - <<'PY'
+from chowbench.v4.generator import generate_level_kitchen
+from chowbench.v4.schema import CLEAR_LEVELS, CLEAR_VERSION
+from full_clear_campaign import check_kitchen
 
-These are **six current-configuration canary episodes**, with 150 requests independently
-audited, including two interrupted attempts and their replacements. All six configurations
-faced the same development kitchen with a $0.15 allowance. This checks integration; one
-kitchen cannot establish stable rankings. Token-budget sweeps and B80 are still pending.
-
-![Canary cost and quality](docs/v2/release-r2-assets/revised-canary-cost-quality.png)
-
-[Current figures, coverage and penalty sensitivity](docs/v2/RELEASE_RESULTS.md) ·
-[Raw evidence and accounting archive](data/v2/release-r2/evidence-diagnostics-20260917.zip)
-
-The full-roster checkpoint is paused for account funding. Its partial traces and charges are
-preserved; the [reviewed recovery procedure](docs/v2/FUNDING_RECOVERY.md) keeps the same tasks,
-settings and budgets when funding is restored.
-
-PhoneLLM's isolated compatibility probe succeeded. Its three replay-verified diagnostic
-kitchens scored zero, but use different tasks from the shared canary and remain unranked.
-Hosted-cost accounting is not yet comparable enough for this dollar leaderboard;
-[inclusion status and evidence](docs/v2/PHONELLM_INCLUSION_REVIEW.md) explain the remaining gap.
-
-## Reproduce without API calls
-
-```bash
-python -m pip install -e '.[dev,v2]'
-python scripts/release_v2.py offline
-python scripts/audit_generalization_v2.py
-python -m http.server 8000 --directory ui
-# Open http://localhost:8000/v2/ for the current kitchen replay.
+level = "L1"
+kitchen, solution = generate_level_kitchen(CLEAR_LEVELS[level], 42, config_version=CLEAR_VERSION)
+check_kitchen(kitchen, solution, level)
+print(f"{level} verified: {len(kitchen.orders)} orders")
+PY
 ```
 
-Paid runs require local provider credentials, a frozen campaign, a spending ledger and the
-preceding checkpoint's audited gate. Keys and request headers are never written to artifacts.
-The original `kitchenrush` CLI and v1 results are retained for historical reproduction.
+Expected output is `L1 verified: 4 orders`. Change `level` to `L0`, `L2`, `L3` or `L4` to try another workload.
 
-- [Short list of v2 changes](docs/REMODEL_PROPOSAL.md)
-- [Exact evaluation contract](docs/v2/PROTOCOL.md)
-- [Frozen model roster and migration notes](data/v2/release-r2-roster.json)
-- [Independent generalization evidence](docs/v2/GENERALIZATION_REVIEW.md)
-- [Engine and accounting review](docs/v2/CONTRACT_ADVERSARIAL_REVIEW.md)
-- [Related research and strongest objections](docs/v2/POSITIONING_REVIEW.md)
-- [Working name candidates](docs/v2/NAME_CANDIDATES.md)
-- [v4 Specification](docs/v4/SPEC.md) · [v4 Level Tuning Guide](docs/v4/LEVEL_TUNING.md) · [v4 Benchmark Results](docs/v4/BENCHMARK_RESULTS.md)
+For a larger offline rehearsal, see the [full-clear harness](docs/v4/FULL_CLEAR.md#offline-commands). To test changes, install `pytest` and run `python -m pytest -q tests/test_v4_full_clear.py`. The `chowbench` CLI runs the earlier v1 benchmark.
 
-> **Known v4 (`kpr-v1`) design bug to address in a follow-up (`kpr-v2`):** `plate(recipe_id)` currently requires holding *all* ingredients of a recipe simultaneously in the chef's 4 hands (`MAX_HANDS = 4`), which artificially caps every recipe at 4 ingredients and forces recipe complexity `K` to saturate at `4` from `L4` onward. This should be fixed in `kpr-v2` by supporting incremental counter plating (assembling ingredients onto a plate at the plating station) or scaling `max_hands` with `K`, then re-tuning the level ladder.
+## Submit results
 
-Apache-2.0 · [License](LICENSE)
+[Open a results issue](https://github.com/bassimeledath/chowbench/issues/new) or a pull request for manual review. Include the following so another person can check the run.
+
+1. Give the model ID, provider, reasoning setting, code revision, protocol ID and kitchen IDs or seeds.
+2. Report attempts, completions, total spend, exclusions and both metrics **for each level**. Include failed attempts in spend and state how caching was billed.
+3. Link replayable, redacted tool calls, outcomes and usage records. Remove credentials, private model text and account identifiers.
+
+Label changes to prompts, batching, budgets, tools or retry policies as custom runs. A new sample of kitchens is a separate evaluation. Automated v4 leaderboard submission is not available.
+
+## Contribute
+
+[Report a bug](https://github.com/bassimeledath/chowbench/issues/new) with a minimal seed and tool sequence, or open a pull request with an offline regression test. Flag changes that alter a kitchen, clock, prompt or scoring rule so reviewers can tell which results remain comparable.
+
+[Cite ChowBench](CITATION.cff) · [Apache 2.0](LICENSE) · [Archived v1](README.v1.md) · [Archived v2](README.v2.md) · [Full-clear protocol](docs/v4/FULL_CLEAR.md)

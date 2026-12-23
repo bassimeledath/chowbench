@@ -102,7 +102,7 @@ def main() -> int:
         ax.set_xlim(left=0)
     ax.set_ylim(-2, 46)
     ax.set_xlabel(f"cost per {unit} ($, {SCALE} scale)  —  cheaper →", fontsize=9)
-    ax.set_ylabel("KR̄  (overall Kitchen Rush score)", fontsize=9)
+    ax.set_ylabel("KR̄  (overall ChowBench score)", fontsize=9)
     subtitle = ("spend normalised by turns — verbose reasoning models drift right"
                 if METRIC == "turn"
                 else "total spend per game — all models, but per-decision verbosity is hidden")

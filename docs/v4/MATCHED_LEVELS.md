@@ -1,10 +1,12 @@
 # Matched kitchens
 
-**How much work can a model finish when orders overlap and timing margins shrink?**
+> Historical pilot. The [full-clear protocol](FULL_CLEAR.md) supersedes this design for Phase 1.
+
+**How often can an agent complete every task as work overlaps and timing margins shrink?**
 One chef acts sequentially while several ingredients can cook at once. Inference pauses
 the kitchen. The model sees current orders, never the future order list. Within a family
 we change how long the chef must sustain coordination, then tighten two timing margins
-on exactly the same workload. The [evaluation plan](MATCHED_CAMPAIGN.md) defines scoring
+on exactly the same workload. The [evaluation plan](MATCHED_CAMPAIGN.md) defines outcomes
 and cost. This is an experimental protocol separate from the default v4 ladder.
 
 ## Five settings, four scored
@@ -47,8 +49,8 @@ that schedule because it has no expirations, burns or invalid actions. Delaying
 only the parent plan's final serve by 19 seconds wins L2 and loses L3. A seven
 second delay wins L3 and loses L4. Both tests passed on every frozen family.
 This proves strict nesting for clean schedules on those families. Burns can
-free slots, and the gameplay score allows recovery. Policies may adapt, and
-even a deterministic agent's score can increase on a tighter setting.
+free slots and agents can recover. A policy can change its plan in response
+to a new deadline. Even its full success rate can rise on a tighter setting.
 
 The workload step L1 → L2 is discrete. The timing rule is linear in b. The
 chosen points are uneven samples with no interpretation as IQ or simultaneous
@@ -59,11 +61,34 @@ miss. Deadlines reveal a reference priority order. The benchmark measures
 execution with that cue and native tool batching. Independent priority discovery
 would require a separate experiment.
 
+## Fixed capacity and optional batching
+
+Each loose item or plated dish uses one inventory slot. Plating needs every
+ingredient together in hand and no unrelated loose items. Recipes have at
+most four distinct ingredients. All 20 families require at least one four-item
+recipe even in the short prefix. In the 16-task versions, 278 of 320 orders
+require four. Four slots are therefore the minimum compatible with this panel.
+Clean replays establish sufficiency on these instances. Larger buffers would
+change the scheduling problem. This choice is conditional on the recipe and
+plating rules, with no claim that four is a universal optimum.
+
+Every reference solution cleared in single-action turns, including all 20
+L4 instances in 238 to 276 turns under a 480-turn cap. Overlap comes from
+background cooking. Batching trades feedback for fewer model calls while
+inference pauses simulated time. A long history can still exhaust context.
+
+An invalid action is an attempted tool call rejected by the engine in its
+current state. Examples include collecting food early, picking up a fifth
+item, plating with missing ingredients or serving without the matching dish.
+An invalid action ordinarily costs three seconds and cancels the batch tail.
+Expiration during service carries no extra penalty. A legal wait can cause a
+burn with zero invalid calls. Cancelled calls never count as attempts.
+
 ## Protocol and evidence
 
 The opt-in wake protocol retains the four-hand resource constraint from v4.
 [Phuc's v4.1 experiment](https://github.com/bassimeledath/kitchen-rush/tree/ba9b3499fa2dc36254cac282b7938760dbd0cffe)
-changes the capacity assumptions. Its scores are separate. A valid wait now
+changes the capacity assumptions. Its results are separate. A valid wait now
 counts as progress and wakes at the first new order. Cooking-ready events do
 not wake it. The same limits apply to one-call and batching models. Their
 different feedback frequency and context costs remain part of the comparison.
@@ -84,9 +109,13 @@ instance hashes before combining results.
 | L4 | 25.42% | — |
 
 These are 20 families, averaging SmartOnline, EDD and SmartTriage within each
-family before paired resampling. The policies share code. These intervals
+family before paired resampling. The policies share code. All three and the serial
+baseline had zero full successes at L1 through L4. On L4 the serial policy
+completed 11.25% of tasks and exceeded each of the other three on one of
+20 comparisons per policy. Partial completion measures throughput. It
+cannot establish that a strategy ever finishes a whole workload. These intervals
 describe family variation for this policy mix. L1 → L2 is weak. No claim of
-statistically distinct adjacent model scores or frontier headroom follows.
+statistically distinct adjacent success rates or frontier headroom follows.
 
 ### Which margin matters?
 

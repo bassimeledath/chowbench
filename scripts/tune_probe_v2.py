@@ -29,7 +29,7 @@ maximum tariff, which for a 1M-context model is $1.54 against a request that rea
 ~$0.001. Failed requests retain that full reserve as liability, so eleven failures
 consumed $16.94 of a $30 stage allowance while actually settling $0.98. `prompt_limit` and
 `max_output` are therefore declared here at values that still strictly bound this
-experiment's requests (a Kitchen Rush prompt is ~15-20k tokens and a decision needs a few
+experiment's requests (a ChowBench prompt is ~15-20k tokens and a decision needs a few
 hundred output tokens) rather than at the endpoint's theoretical maximum. The bound is
 still enforced: `evaluation` rejects any response whose input exceeds it.
 
@@ -52,8 +52,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from kitchenrush.tools import ToolCall  # noqa: E402
-from kitchenrush.v2.environment import (  # noqa: E402
+from chowbench.tools import ToolCall  # noqa: E402
+from chowbench.v2.environment import (  # noqa: E402
     MAX_DECISIONS,
     PROTOCOL,
     decision,
@@ -64,8 +64,8 @@ from kitchenrush.v2.environment import (  # noqa: E402
     quality,
     serialize_spec,
 )
-from kitchenrush.v2.ledger import SCALE, BudgetExceeded, Ledger, units  # noqa: E402
-from kitchenrush.v2.providers import Client, Model, ProviderError, load_env  # noqa: E402
+from chowbench.v2.ledger import SCALE, BudgetExceeded, Ledger, units  # noqa: E402
+from chowbench.v2.providers import Client, Model, ProviderError, load_env  # noqa: E402
 from concurrency_probe_v2 import run_beam, run_serial, serve_times  # noqa: E402
 from difficulty_sweep_v2 import VariantEngine, build  # noqa: E402
 
@@ -170,7 +170,7 @@ def make_one(job):
 
 def _oracle_calls(spec):
     """The serial oracle's action sequence on this spec, for use as a witness."""
-    from kitchenrush.v2.environment import RecipeReader
+    from chowbench.v2.environment import RecipeReader
 
     engine = VariantEngine(spec, record_trace=True)
     agent = RecipeReader()
@@ -277,7 +277,7 @@ def play(kitchen, client, ledger, episode_id, output, dollar_cap):
     """`evaluation.run_episode` with the serial-oracle feasibility gate replaced by the
     overlap witness. Every other guarantee is preserved verbatim."""
     from difficulty_sweep_v2 import VariantEngine as EngineCls
-    from kitchenrush.v2.environment import deserialize_spec
+    from chowbench.v2.environment import deserialize_spec
 
     spec = deserialize_spec(kitchen["spec"])
     if output.exists():

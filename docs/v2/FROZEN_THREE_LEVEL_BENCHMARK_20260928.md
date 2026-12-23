@@ -1,6 +1,6 @@
-# Kitchen Rush: three-level single-chef benchmark
+# ChowBench: three-level single-chef benchmark
 
-**Decision, 2026-09-28.** Use the existing single-chef Kitchen Rush game. The benchmark asks: **Which model completes demanding kitchens most reliably for the least generation and dollar cost?** Planning, inventory management, and execution all count. Stop work on miniature puzzles, shared-batch variants, note interfaces, and extra-chef mechanics for this benchmark. Those remain archived experiments, not task families.
+**Decision, 2026-09-28.** Use the existing single-chef ChowBench game. The benchmark asks: **Which model completes demanding kitchens most reliably for the least generation and dollar cost?** Planning, inventory management, and execution all count. Stop work on miniature puzzles, shared-batch variants, note interfaces, and extra-chef mechanics for this benchmark. Those remain archived experiments, not task families.
 
 **Replication status, 2026-09-29:** All 24 assigned episodes were attempted under the separate $50 cap. Eleven reached scored terminal states and thirteen were unscored after provider transport/HTTP errors; only four matched pairs scored. See `runs/v2/severe-replication-20260928/REPORT.md`. This operational shortfall does not change the three-level task-family decision.
 
@@ -37,7 +37,7 @@ The severe seed `90602` result (low 5/6, high 6/6) is exploratory development ev
 
 ## Source and archived evidence
 
-- Native generator and scoring: `src/kitchenrush/v2/environment.py`, `scripts/overlap_gap_v2.py`, `scripts/extreme_sol_kitchens_20260926.py`.
+- Native generator and scoring: `src/chowbench/v2/environment.py`, `scripts/overlap_gap_v2.py`, `scripts/extreme_sol_kitchens_20260926.py`.
 - Frozen hard specs and feasible witnesses: `data/v2/severe-replication-20260928/kitchens.json`.
 - Fixed hard runner: `scripts/run_severe_replication_20260928.py`.
 - Development evidence: `docs/v2/EXTREME_SOL_RESULTS_20260926.md` and `runs/v2/extreme-sol-reasoning-r2-20260926/`.

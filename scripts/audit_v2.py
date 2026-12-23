@@ -13,13 +13,14 @@ from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 
+from archived_protocol import archived_protocol_hash
 from v2 import RUN_GENERATION
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from kitchenrush.tools import ToolCall  # noqa: E402
-from kitchenrush.v2.analysis import summarize  # noqa: E402
-from kitchenrush.v2.environment import (  # noqa: E402
+from chowbench.tools import ToolCall  # noqa: E402
+from chowbench.v2.analysis import summarize  # noqa: E402
+from chowbench.v2.environment import (  # noqa: E402
     MAX_DECISIONS,
     Engine,
     decision,
@@ -31,9 +32,9 @@ from kitchenrush.v2.environment import (  # noqa: E402
     serialize_spec,
     verify_replay,
 )
-from kitchenrush.v2.evaluation import write_json  # noqa: E402
-from kitchenrush.v2.ledger import SCALE, Ledger, units  # noqa: E402
-from kitchenrush.v2.providers import Client, Model  # noqa: E402
+from chowbench.v2.evaluation import write_json  # noqa: E402
+from chowbench.v2.ledger import SCALE, Ledger, units  # noqa: E402
+from chowbench.v2.providers import Client, Model  # noqa: E402
 
 
 def audit(stage, generation=RUN_GENERATION):
@@ -42,22 +43,14 @@ def audit(stage, generation=RUN_GENERATION):
     if manifest["protocol_hash"] == protocol_hash():
         with zipfile.ZipFile(archive) as z:
             package_paths = {p.relative_to(ROOT).as_posix()
-                             for p in (ROOT / "src/kitchenrush").rglob("*.py")}
+                             for p in (ROOT / "src").rglob("*.py")}
             assert package_paths == {n for n in z.namelist() if n.startswith("src/")}
             assert all((ROOT / n).read_bytes() == z.read(n) for n in package_paths), (
                 "package changed since source archive, including supporting legacy modules"
             )
     if manifest["protocol_hash"] != protocol_hash():
         with zipfile.ZipFile(archive) as z:
-            names = ["engine.py", "config.py", "procgen.py", "oracle.py", "tools.py"]
-            names += sorted(
-                n.removeprefix("src/kitchenrush/")
-                for n in z.namelist()
-                if n.startswith("src/kitchenrush/v2/") and n.endswith(".py")
-            )
-            archived_hash = digest(
-                {n: hashlib.sha256(z.read("src/kitchenrush/" + n)).hexdigest() for n in names}
-            )
+            archived_hash = archived_protocol_hash(z)
             assert archived_hash == manifest["protocol_hash"], "missing/mismatched source archive"
     ledger = Ledger(ROOT / "runs/v2/spend.sqlite")
     with ledger.connect() as con:

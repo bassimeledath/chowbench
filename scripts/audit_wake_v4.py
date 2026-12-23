@@ -10,11 +10,11 @@ from statistics import mean
 
 from matched_campaign import SCORED, SETTINGS, paired_difference, panel
 
-from kitchenrush.v4.env import KitchenEnv
-from kitchenrush.v4.exact_solver import replay_verify_witness
-from kitchenrush.v4.generator import load_instance
-from kitchenrush.v4.heuristics import make_online_policy
-from kitchenrush.v4.schema import ToolCall, max_actions_for_n, semantic_sha256
+from chowbench.v4.env import KitchenEnv
+from chowbench.v4.exact_solver import replay_verify_witness
+from chowbench.v4.generator import load_instance
+from chowbench.v4.heuristics import make_online_policy
+from chowbench.v4.schema import ToolCall, max_actions_for_n, semantic_sha256
 
 POLICIES = ("smart_online", "edd", "smart_triage")
 

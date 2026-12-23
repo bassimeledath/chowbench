@@ -33,4 +33,4 @@ jobs:
       - name: Run tests
         run: python scripts/test_protocols.py
       - name: Ruleset hash (visibility)
-        run: python -c "from kitchenrush.version import versions; print(versions())"
+        run: python -c "from chowbench.version import versions; print(versions())"

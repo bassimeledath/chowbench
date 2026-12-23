@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from kitchenrush.v2.environment import (  # noqa: E402
+from chowbench.v2.environment import (  # noqa: E402
     PROTOCOL,
     generate,
     protocol_hash,
@@ -20,9 +20,9 @@ from kitchenrush.v2.environment import (  # noqa: E402
     scripted_episode,
     verify_replay,
 )
-from kitchenrush.v2.evaluation import run_episode, write_json  # noqa: E402
-from kitchenrush.v2.ledger import Ledger  # noqa: E402
-from kitchenrush.v2.providers import Client, Model, load_env  # noqa: E402
+from chowbench.v2.evaluation import run_episode, write_json  # noqa: E402
+from chowbench.v2.ledger import Ledger  # noqa: E402
+from chowbench.v2.providers import Client, Model, load_env  # noqa: E402
 
 RUN_GENERATION = "r3"
 

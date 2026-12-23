@@ -14,11 +14,11 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import local_cli_smoke_v4 as cli_smoke  # noqa: E402
-from kitchenrush.v4.generator import generate_kitchen, save_instance  # noqa: E402
-from kitchenrush.v4.index import build_index  # noqa: E402
-from kitchenrush.v4.metrics import format_markdown_report, summarize_from_db  # noqa: E402
-from kitchenrush.v4.runner import create_campaign, resume_campaign  # noqa: E402
-from kitchenrush.v4.verify import verify_campaign  # noqa: E402
+from chowbench.v4.generator import generate_kitchen, save_instance  # noqa: E402
+from chowbench.v4.index import build_index  # noqa: E402
+from chowbench.v4.metrics import format_markdown_report, summarize_from_db  # noqa: E402
+from chowbench.v4.runner import create_campaign, resume_campaign  # noqa: E402
+from chowbench.v4.verify import verify_campaign  # noqa: E402
 
 
 class TestV4LocalCLISmoke(unittest.TestCase):

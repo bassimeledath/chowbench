@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Render a Kitchen Rush replay (or race) to video frames — no screen recording needed.
+/* Render a ChowBench replay (or race) to video frames — no screen recording needed.
  *
  * Real-time capture is the wrong tool here: the viewer is deterministic and seekable, so we
  * step the game clock offline (window.KRplayer.step from ui/app.js), screenshot each frame

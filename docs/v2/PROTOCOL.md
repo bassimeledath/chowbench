@@ -1,4 +1,4 @@
-# Kitchen Rush v2: frozen evaluation contract
+# ChowBench v2: frozen evaluation contract
 
 **Useful work. Limited budgets. Unfamiliar kitchens.**
 

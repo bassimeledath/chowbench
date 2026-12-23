@@ -1,6 +1,6 @@
-# Kitchen Rush v4.2 (Rev 3 — Phase-0 Verified) — Implementation Specification
+# ChowBench v4.2 (Rev 3 — Phase-0 Verified) — Implementation Specification
 
-**Status:** Single, normative, **Phase-0 empirically verified** handoff specification for implementing Kitchen Rush v4 on branch `phuc/v4` (incorporating Rev 1 adjustments, full Gemini 4 Neon audit fixes **C1–C5, H1–H6, M1–M5, L1–L2**, and the Phase-0 50-seed CP-SAT verification findings).  
+**Status:** Single, normative, **Phase-0 empirically verified** handoff specification for implementing ChowBench v4 on branch `phuc/v4` (incorporating Rev 1 adjustments, full Gemini 4 Neon audit fixes **C1–C5, H1–H6, M1–M5, L1–L2**, and the Phase-0 50-seed CP-SAT verification findings).
 **Game protocol:** `kitchen-rush-v4-kpr-1`  
 **Log schema:** `kr-log-v4.2` · **Generator config:** `kpr-v1` · **Reason codes:** `rc-v4.2`  
 **Scope:** Engine changes, K/P/R generation and certification, agent evaluation, durable logging, SQLite index, independent replay verification, and acceptance tests. Where a v3 rule is not explicitly changed, keep unified v3 behavior without mutating v3 protocols or runs.

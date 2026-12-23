@@ -1,0 +1,8 @@
+{
+  "name": "chowbench-buttercup",
+  "private": true,
+  "type": "module",
+  "scripts": {"build":"node build.cjs","test":"node build.cjs && node test.cjs"},
+  "dependencies": {"three":"0.180.0"},
+  "devDependencies": {"esbuild":"0.25.9","playwright":"1.57.0"}
+}

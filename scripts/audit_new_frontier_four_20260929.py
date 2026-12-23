@@ -9,8 +9,8 @@ from collections import defaultdict
 from dataclasses import asdict
 
 import run_new_frontier_four_20260929 as run
-from kitchenrush.tools import ToolCall
-from kitchenrush.v2.ledger import units
+from chowbench.tools import ToolCall
+from chowbench.v2.ledger import units
 
 
 def main():

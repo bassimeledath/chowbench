@@ -30,9 +30,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from kitchenrush import config  # noqa: E402
-from kitchenrush.tools import ToolCall  # noqa: E402
-from kitchenrush.v2.environment import (  # noqa: E402
+from chowbench import config  # noqa: E402
+from chowbench.tools import ToolCall  # noqa: E402
+from chowbench.v2.environment import (  # noqa: E402
     WAITS,
     Engine,
     RecipeReader,

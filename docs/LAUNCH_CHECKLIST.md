@@ -1,4 +1,4 @@
-# Kitchen Rush — launch readiness checklist
+# ChowBench — launch readiness checklist
 
 What's left between the current alpha and a public benchmark people take seriously. Synthesized
 from two independent reviews (Opus + GPT-5.5-extra-high). The **engine/scoring core is strong**;
@@ -62,7 +62,7 @@ Legend: `[ ]` todo · `[~]` partial · `[x]` done.
 
 ## P1 — the leaderboard product
 
-- [ ] Submission CLI: `kitchenrush submit prepare` + `validate` (mirror τ²-bench), emitting a
+- [ ] Submission CLI: `chowbench submit prepare` + `validate` (mirror τ²-bench), emitting a
   schema-validated `submission.json` + manifest entry.
 - [~] Submission JSON **schema** drafted (`leaderboard/submission.schema.json`) (versions/hashes, `submission_type` standard|custom, track,
   profile/B, tier, seeds_hash, trials, model+harness+env, results [KR + bootstrap CI, Pass^k,
@@ -95,7 +95,7 @@ Legend: `[ ]` todo · `[~]` partial · `[x]` done.
 
 ## P2 — the differentiators
 
-- ~~Time-agnostic "intelligence" track~~ — **out of scope.** Kitchen Rush is the realtime
+- ~~Time-agnostic "intelligence" track~~ — **out of scope.** ChowBench is the realtime
   benchmark; latency-free variants were explored on a side branch and deliberately cut from the
   launch product to keep the focus single (2026-06-10 decision).
 - [ ] Failure-taxonomy view on the board (`invalid_by_reason` already exists) — a near-unique

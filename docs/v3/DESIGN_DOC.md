@@ -1,6 +1,6 @@
-# Kitchen Rush v3: Full Design Document
+# ChowBench v3: Full Design Document
 
-> **One-sentence summary:** Kitchen Rush v3 is a tunable-difficulty **native tool-calling & token-efficiency benchmark** where a single AI chef manages an unfamiliar, procedurally generated kitchen under tight physical bottlenecks and deadlines—scaling cleanly from `D=1` (simple serial execution) to `D=5` (parallel 4-burner rush with razor margins).
+> **One-sentence summary:** ChowBench v3 is a tunable-difficulty **native tool-calling & token-efficiency benchmark** where a single AI chef manages an unfamiliar, procedurally generated kitchen under tight physical bottlenecks and deadlines—scaling cleanly from `D=1` (simple serial execution) to `D=5` (parallel 4-burner rush with razor margins).
 
 ---
 
@@ -8,7 +8,7 @@
 
 Why do static LLM benchmarks saturate within 6–12 months? Because they are **finite exams** whose questions leak into training data.
 
-**Kitchen Rush v3** tests real-time agentic planning and token efficiency on **fresh procedural kitchens**:
+**ChowBench v3** tests real-time agentic planning and token efficiency on **fresh procedural kitchens**:
 * **Practical native interface:** Instead of toy board moves or huge text menus, the model uses **8 clean JSON function-calling tools** (`collect`, `chop`, `cook`, `collect_cooked`, `plate`, `serve`, `discard`, `wait`) to manage inventory, parallel timers, and unexpected interruptions.
 * **The "Infinite Kitchen" (Anti-Memorization):** Every seed generates fresh cook times, fresh burn windows, fresh recipes, shuffled stations (`D >= 3`), and fresh preparation rules (whether *any* cookable ingredient must be `RAW` or `CHOPPED` before hitting a stove). Combined with **fresh private evaluation seeds** (keeping `calibration_bank_v1.json` strictly as a public dev set), memorization fails immediately.
 * **The Core Thesis (Token & Dollar Efficiency vs. Complexity):** Small, cheap models should crush expensive frontier models on **dollars per cleared order** when complexity $D$ is low—until rising complexity causes small models to fail full clears or burn excessive reasoning tokens, creating a measurable **efficiency crossover** where stronger models win.
@@ -18,7 +18,7 @@ A sharp question anyone should ask: *If a deterministic Python solver can beat e
 
 * **What the witness solver is (and isn't):** Finding the mathematically *shortest possible* schedule with walking times, burn windows, and hidden arrivals is NP-hard. Our `scheduled_witness` is **not** an optimal solver—it is a **feasibility certificate** ("at least one valid, burn-free schedule beats the deadlines"), like playtesting a puzzle before publishing it.
 * **What our audit proved:** Because deadlines are anchored to `scheduled_witness` (`deadline = witness_serve_time + slack`), even a **no-oracle** version of that ~200-line Python scheduler (with future-arrival peeking disabled) clears **100% of accepted `D=1..5` kitchens** in-process.
-* **Why the benchmark still measures something real (the Stockfish analogy):** In Chess, Stockfish crushes every human and LLM—yet asking an LLM to play Chess *natively from board state without Stockfish* still exposes real planning limits. Likewise, in Kitchen Rush v3 the LLM has **no Python interpreter**: it must track concurrent timers in working memory, emit valid native tool calls in real time, and spend tokens efficiently. We disclose the no-oracle scheduler openly as our **"par / Stockfish" reference**, rather than claiming no heuristic can solve `D=1..5`.
+* **Why the benchmark still measures something real (the Stockfish analogy):** In Chess, Stockfish crushes every human and LLM—yet asking an LLM to play Chess *natively from board state without Stockfish* still exposes real planning limits. Likewise, in ChowBench v3 the LLM has **no Python interpreter**: it must track concurrent timers in working memory, emit valid native tool calls in real time, and spend tokens efficiently. We disclose the no-oracle scheduler openly as our **"par / Stockfish" reference**, rather than claiming no heuristic can solve `D=1..5`.
 
 ---
 
@@ -230,10 +230,10 @@ For each `(model, level)` cell over scored episodes $e = 1, \dots, K$, let:
 
 ## 7. Modular Architecture & Visual Replay Hook
 
-All v3 code lives cleanly in 6 compact modules inside `src/kitchenrush/v3/`:
-* [`env.py`](file:///Users/bassime/Desktop/fullstack/kitchen-rush/.worktrees/v3-unified/src/kitchenrush/v3/env.py) — `UnifiedEngine`, `difficulty_profile(D)`, `generate_kitchen(seed, D)`, 8 native `TOOL_SCHEMAS`, `static_context`, `dynamic_state` (`last_turn`), `verify_replay`.
-* [`solvers.py`](file:///Users/bassime/Desktop/fullstack/kitchen-rush/.worktrees/v3-unified/src/kitchenrush/v3/solvers.py) — `run_sequential_solver`, `run_greedy_overlap_solver`, `scheduled_witness`, and `best_parallel_witness` (with `allow_arrival_peek=False` no-oracle reference mode).
-* [`adapters.py`](file:///Users/bassime/Desktop/fullstack/kitchen-rush/.worktrees/v3-unified/src/kitchenrush/v3/adapters.py) — `AgentAdapter`, `OpenRouterToolAdapter` (uniform configurable `DEFAULT_MAX_TOKENS=32768`, explicit Anthropic/Google caching, dynamic payload spend reservations, route/finish-reason capture), and `DecisionModelAdapter` (1-step base class for future TypeSafe / Jev integration).
-* [`metrics.py`](file:///Users/bassime/Desktop/fullstack/kitchen-rush/.worktrees/v3-unified/src/kitchenrush/v3/metrics.py) — Full-clear gated primary metrics + partial credit + secondary per-served-order ratios + Wilson 95% single-model CIs + 4,000-draw paired-seed bootstrap CIs.
-* [`runner.py`](file:///Users/bassime/Desktop/fullstack/kitchen-rush/.worktrees/v3-unified/src/kitchenrush/v3/runner.py) — Crash-safe persistent `SpendLedger`, immutable `manifest.json` validation, scaled `max_turns = max_actions`, resumable seed-wave execution, mandatory `verify_replay`.
-* [`replay.py`](file:///Users/bassime/Desktop/fullstack/kitchen-rush/.worktrees/v3-unified/src/kitchenrush/v3/replay.py) — Zero-cost exporter converting any v3 episode JSON into the existing pixel-art [ui/](file:///Users/bassime/Desktop/fullstack/kitchen-rush/ui/README.md) viewer format (supporting 1–4 model synchronized **Race Mode** duels).
+All v3 code lives cleanly in 6 compact modules inside `src/chowbench/v3/`:
+* [`env.py`](../../src/chowbench/v3/env.py) — `UnifiedEngine`, `difficulty_profile(D)`, `generate_kitchen(seed, D)`, 8 native `TOOL_SCHEMAS`, `static_context`, `dynamic_state` (`last_turn`), `verify_replay`.
+* [`solvers.py`](../../src/chowbench/v3/solvers.py) — `run_sequential_solver`, `run_greedy_overlap_solver`, `scheduled_witness`, and `best_parallel_witness` (with `allow_arrival_peek=False` no-oracle reference mode).
+* [`adapters.py`](../../src/chowbench/v3/adapters.py) — `AgentAdapter`, `OpenRouterToolAdapter` (uniform configurable `DEFAULT_MAX_TOKENS=32768`, explicit Anthropic/Google caching, dynamic payload spend reservations, route/finish-reason capture), and `DecisionModelAdapter` (1-step base class for future TypeSafe / Jev integration).
+* [`metrics.py`](../../src/chowbench/v3/metrics.py) — Full-clear gated primary metrics + partial credit + secondary per-served-order ratios + Wilson 95% single-model CIs + 4,000-draw paired-seed bootstrap CIs.
+* [`runner.py`](../../src/chowbench/v3/runner.py) — Crash-safe persistent `SpendLedger`, immutable `manifest.json` validation, scaled `max_turns = max_actions`, resumable seed-wave execution, mandatory `verify_replay`.
+* [`replay.py`](../../src/chowbench/v3/replay.py) — Zero-cost exporter converting any v3 episode JSON into the existing pixel-art [ui/](file:///Users/bassime/Desktop/fullstack/kitchen-rush/ui/README.md) viewer format (supporting 1–4 model synchronized **Race Mode** duels).

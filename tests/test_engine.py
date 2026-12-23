@@ -4,10 +4,10 @@ station gating, chained calls, and the latency-burns-food core mechanic.
 These tests teleport the chef (set ``engine.chef_pos``) between stations to exercise the
 action logic independently of pathfinding, on a small hand-built kitchen."""
 
-from kitchenrush import config, scoring
-from kitchenrush.engine import KitchenRushEngine
-from kitchenrush.procgen import KitchenSpec, OrderSpec, StationSpec
-from kitchenrush.tools import ToolCall
+from chowbench import config, scoring
+from chowbench.engine import ChowBenchEngine
+from chowbench.procgen import KitchenSpec, OrderSpec, StationSpec
+from chowbench.tools import ToolCall
 
 
 def make_spec() -> KitchenSpec:
@@ -34,7 +34,7 @@ def _do(eng, name, **args):
 
 
 def test_full_burger_serves_and_scores():
-    eng = KitchenRushEngine(make_spec())
+    eng = ChowBenchEngine(make_spec())
     eng.chef_pos = (1, 1)
     assert _do(eng, "collect", ingredient="bun")["ok"]
     eng.chef_pos = (1, 3)
@@ -56,7 +56,7 @@ def test_full_burger_serves_and_scores():
 
 
 def test_move_to_reaches_cell_and_charges_path():
-    eng = KitchenRushEngine(make_spec())
+    eng = ChowBenchEngine(make_spec())
     eng.chef_pos = (1, 0)
     before = eng.clock_gs
     res = _do(eng, "move_to", row=3, col=2)   # a reachable floor cell
@@ -68,7 +68,7 @@ def test_move_to_reaches_cell_and_charges_path():
 def test_move_to_station_cell_stops_adjacent():
     # Aiming at a station's own cell is a "walk up to the counter" affordance: it succeeds
     # and leaves the chef on a floor cell orthogonally adjacent to that station.
-    eng = KitchenRushEngine(make_spec())
+    eng = ChowBenchEngine(make_spec())
     eng.chef_pos = (1, 0)
     res = _do(eng, "move_to", row=2, col=1)                    # (2,1) is a stove station
     assert res["ok"]
@@ -77,7 +77,7 @@ def test_move_to_station_cell_stops_adjacent():
 
 
 def test_move_to_current_cell_is_noop():
-    eng = KitchenRushEngine(make_spec())
+    eng = ChowBenchEngine(make_spec())
     eng.chef_pos = (1, 0)
     before = eng.clock_gs
     assert _do(eng, "move_to", row=1, col=0)["ok"]
@@ -87,7 +87,7 @@ def test_move_to_current_cell_is_noop():
 def test_collect_auto_walks_to_dispenser():
     # Auto-navigation: a station action from afar walks the chef there (charging travel) and
     # succeeds — no manual move_to first. Movement still costs game-time, so the grid matters.
-    eng = KitchenRushEngine(make_spec())
+    eng = ChowBenchEngine(make_spec())
     eng.chef_pos = (2, 2)                      # not adjacent to any dispenser
     before = eng.clock_gs
     res = _do(eng, "collect", ingredient="bun")
@@ -98,7 +98,7 @@ def test_collect_auto_walks_to_dispenser():
 
 
 def test_chained_move_to_then_collect():
-    eng = KitchenRushEngine(make_spec())
+    eng = ChowBenchEngine(make_spec())
     eng.chef_pos = (1, 0)
     obs = eng.step(
         [ToolCall("move_to", {"row": 1, "col": 1}),   # floor cell adjacent to bun @(0,1)
@@ -111,7 +111,7 @@ def test_chained_move_to_then_collect():
 
 
 def test_latency_burns_food_and_breaks_combo():
-    eng = KitchenRushEngine(make_spec())
+    eng = ChowBenchEngine(make_spec())
     eng.chef_pos = (1, 3)
     _do(eng, "collect", ingredient="patty")
     eng.chef_pos = (2, 0)
@@ -124,7 +124,7 @@ def test_latency_burns_food_and_breaks_combo():
 
 def test_burn_auto_frees_burner():
     # On burn the cook-job is auto-binned and the burner reopens (no manual collect/discard).
-    eng = KitchenRushEngine(make_spec())
+    eng = ChowBenchEngine(make_spec())
     eng.chef_pos = (1, 3)
     _do(eng, "collect", ingredient="patty")
     eng.chef_pos = (2, 0)
@@ -140,7 +140,7 @@ def test_no_progress_stall_guard_ends_episode():
     # Anti-loop: a model that only emits invalid actions makes no productive progress; after
     # STALL_TURNS consecutive dead turns the episode terminates ("stalled"), and final_report
     # force-expires the unserved order so the score reflects giving up (not a free truncation).
-    eng = KitchenRushEngine(make_spec())
+    eng = ChowBenchEngine(make_spec())
     bad = ToolCall("collect", {"ingredient": "nonexistent"})   # always invalid
     for _ in range(config.STALL_TURNS + 5):
         if eng.terminated:
@@ -156,7 +156,7 @@ def test_no_progress_stall_guard_ends_episode():
 def test_productive_action_resets_stall_counter():
     # A single successful action mid-stall resets the no-progress counter, so an agent that makes
     # occasional progress is never cut by the guard.
-    eng = KitchenRushEngine(make_spec())
+    eng = ChowBenchEngine(make_spec())
     bad = ToolCall("collect", {"ingredient": "nonexistent"})
     for _ in range(config.STALL_TURNS - 1):
         eng.step([bad], 0.0)
@@ -170,7 +170,7 @@ def test_productive_action_resets_stall_counter():
 
 def test_plate_rejects_extra_component():
     # Exact-match plating: a full burger PLUS an extra bun must be rejected (no duplicates).
-    eng = KitchenRushEngine(make_spec())
+    eng = ChowBenchEngine(make_spec())
     eng.chef_pos = (1, 1); _do(eng, "collect", ingredient="bun")
     eng.chef_pos = (1, 3); _do(eng, "collect", ingredient="patty")
     eng.chef_pos = (2, 0); _do(eng, "cook", ingredient="patty")

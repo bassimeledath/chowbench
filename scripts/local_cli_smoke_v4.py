@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Local CLI smoke-test runner for Kitchen Rush v4 (zero OpenRouter API calls).
+"""Local CLI smoke-test runner for ChowBench v4 (zero OpenRouter API calls).
 
-Drives real Kitchen Rush v4 episodes through the full frozen harness
+Drives real ChowBench v4 episodes through the full frozen harness
 (KitchenEnv -> EpisodeRecorder -> verify_campaign -> SQLite index -> REPORT.md)
 using local subscription CLIs (`claude`, `codex`, `gemini`) instead of HTTP API
 calls. Intended strictly for local development & smoke testing (non-canonical
@@ -35,14 +35,14 @@ from typing import Any, Callable
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from kitchenrush.v4.adapters import ModelSpec, OpenRouterToolAdapter, PolicyAdapter  # noqa: E402
-from kitchenrush.v4.generator import generate_kitchen, generate_level_kitchen, load_instance, save_instance  # noqa: E402
-from kitchenrush.v4.heuristics import make_online_policy  # noqa: E402
-from kitchenrush.v4.index import build_index  # noqa: E402
-from kitchenrush.v4.metrics import format_markdown_report, summarize_from_db  # noqa: E402
-from kitchenrush.v4.runner import create_campaign, resume_campaign  # noqa: E402
-from kitchenrush.v4.schema import MAX_BATCH_CALLS, TOOL_SCHEMAS, parse_level_number  # noqa: E402
-from kitchenrush.v4.verify import verify_campaign  # noqa: E402
+from chowbench.v4.adapters import ModelSpec, OpenRouterToolAdapter, PolicyAdapter  # noqa: E402
+from chowbench.v4.generator import generate_kitchen, generate_level_kitchen, load_instance, save_instance  # noqa: E402
+from chowbench.v4.heuristics import make_online_policy  # noqa: E402
+from chowbench.v4.index import build_index  # noqa: E402
+from chowbench.v4.metrics import format_markdown_report, summarize_from_db  # noqa: E402
+from chowbench.v4.runner import create_campaign, resume_campaign  # noqa: E402
+from chowbench.v4.schema import MAX_BATCH_CALLS, TOOL_SCHEMAS, parse_level_number  # noqa: E402
+from chowbench.v4.verify import verify_campaign  # noqa: E402
 
 TOOL_NAMES = [t["function"]["name"] for t in TOOL_SCHEMAS]
 
@@ -607,7 +607,7 @@ def make_cli_adapter(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Local CLI smoke-test runner for Kitchen Rush v4 (claude / codex / gemini CLIs, zero API keys)"
+        description="Local CLI smoke-test runner for ChowBench v4 (claude / codex / gemini CLIs, zero API keys)"
     )
     parser.add_argument(
         "--models",

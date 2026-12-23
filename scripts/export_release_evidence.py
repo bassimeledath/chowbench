@@ -15,6 +15,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from archived_protocol import archived_protocol_hash
 from audit_release_v2 import audit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -151,15 +152,7 @@ def diagnostic_payloads(root):
                 if isinstance(n, ast.Assign)
                 and any(isinstance(t, ast.Name) and t.id == "BOOTSTRAP" for t in n.targets)
             )
-            core = ["engine.py", "config.py", "procgen.py", "oracle.py", "tools.py"]
-            core += sorted(
-                n.removeprefix("src/kitchenrush/")
-                for n in names
-                if re.fullmatch(r"src/kitchenrush/v2/[^/]+\.py", n)
-            )
-            protocol = sha_json(
-                {n: hashlib.sha256(archive.read("src/kitchenrush/" + n)).hexdigest() for n in core}
-            )
+            protocol = archived_protocol_hash(archive)
             if (
                 hashlib.sha256(guard).hexdigest() != planned["guard_source_sha256"]
                 or hashlib.sha256(bootstrap.encode()).hexdigest() != planned["worker_sha256"]
@@ -404,18 +397,9 @@ def durable_recovery_payloads(root):
             if isinstance(n, ast.Assign)
             and any(isinstance(t, ast.Name) and t.id == "BOOTSTRAP" for t in n.targets)
         )
-        core = ["engine.py", "config.py", "procgen.py", "oracle.py", "tools.py"]
-        core += sorted(
-            n.removeprefix("src/kitchenrush/")
-            for n in names
-            if re.fullmatch(r"src/kitchenrush/v2/[^/]+\.py", n)
-        )
         if (
             hashlib.sha256(bootstrap.encode()).hexdigest() != planned["worker_sha256"]
-            or sha_json(
-                {n: hashlib.sha256(archive.read("src/kitchenrush/" + n)).hexdigest() for n in core}
-            )
-            != planned["protocol_hash"]
+            or archived_protocol_hash(archive) != planned["protocol_hash"]
         ):
             raise ValueError("durable recovery archived protocol mismatch")
     prior_usage = {}

@@ -12,7 +12,7 @@ original checkout's `.venv/bin/python`. Local credentials live only in ignored `
 ```sh
 PYTHONPATH=src python -m pytest -q
 python scripts/v2.py offline
-ruff check src/kitchenrush/v2 scripts/v2.py scripts/audit_v2.py scripts/report_v2.py scripts/v2_roster.py tests/test_v2.py
+ruff check src/chowbench/v2 scripts/v2.py scripts/audit_v2.py scripts/report_v2.py scripts/v2_roster.py tests/test_v2.py
 git diff --check
 ```
 

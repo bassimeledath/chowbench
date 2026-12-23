@@ -1,12 +1,12 @@
-# Kitchen Rush v4 — Level Difficulty Parameterization & Tuning Guide
+# ChowBench v4 — Level Difficulty Parameterization & Tuning Guide
 
-This guide documents **how Kitchen Rush v4 (`NKPR_CERTIFIED`) levels are parameterized**, **how the generator, CP-SAT witness, and slot allocator interact**, **which failure modes to avoid**, and **how to safely re-tune or extend the ladder**.
+This guide documents **how ChowBench v4 (`NKPR_CERTIFIED`) levels are parameterized**, **how the generator, CP-SAT witness, and slot allocator interact**, **which failure modes to avoid**, and **how to safely re-tune or extend the ladder**.
 
 Source-of-truth modules:
-- Constants & closed-form curves: [`src/kitchenrush/v4/schema.py`](../../src/kitchenrush/v4/schema.py)
-- Slot allocation (`compute_two_wave_peaks`, `allocate_capacities`): [`src/kitchenrush/v4/calibrate.py`](../../src/kitchenrush/v4/calibrate.py)
-- Sliding-window CP-SAT witness (`solve_sliding_wave_cpsat`): [`src/kitchenrush/v4/exact_solver.py`](../../src/kitchenrush/v4/exact_solver.py)
-- Instance generation & arrival anchoring (`generate_nkpr_kitchen`): [`src/kitchenrush/v4/generator.py`](../../src/kitchenrush/v4/generator.py)
+- Constants & closed-form curves: [`src/chowbench/v4/schema.py`](../../src/chowbench/v4/schema.py)
+- Slot allocation (`compute_two_wave_peaks`, `allocate_capacities`): [`src/chowbench/v4/calibrate.py`](../../src/chowbench/v4/calibrate.py)
+- Sliding-window CP-SAT witness (`solve_sliding_wave_cpsat`): [`src/chowbench/v4/exact_solver.py`](../../src/chowbench/v4/exact_solver.py)
+- Instance generation & arrival anchoring (`generate_nkpr_kitchen`): [`src/chowbench/v4/generator.py`](../../src/chowbench/v4/generator.py)
 - CI monotonicity & structural gates (`test_v4_difficulty_ladder_monotonicity`): [`tests/test_v4.py`](../../tests/test_v4.py)
 - Verified offline & live OpenRouter results: [`docs/v4/BENCHMARK_RESULTS.md`](./BENCHMARK_RESULTS.md)
 

@@ -1,6 +1,6 @@
 # Positioning and strongest objections
 
-**Kitchen Rush has a useful, explainable niche; the research does not support a claim that
+**ChowBench has a useful, explainable niche; the research does not support a claim that
 cost-aware agents, generated tasks, or stateful tool evaluation are new.** Its differentiation
 is the combination: one small visual environment, explicit resource allowances, objectively
 checked outcomes, and replayable mistakes under changing public rules.
@@ -18,7 +18,7 @@ checked outcomes, and replayable mistakes under changing public rules.
 - **State dependencies:** [ToolSandbox](https://arxiv.org/abs/2408.04682) evaluates stateful
   execution and intermediate/final milestones with a simulated user.
   [AgentBench](https://arxiv.org/abs/2308.03688) spans eight interactive environments.
-  Kitchen Rush trades this breadth for a controlled, inspectable game.
+  ChowBench trades this breadth for a controlled, inspectable game.
 - **Efficiency:** [AI Agents That Matter](https://arxiv.org/abs/2407.01502) motivates joint
   accuracy/cost optimization and stronger holdouts. [HAL](https://hal.cs.princeton.edu/about)
   already offers cost-controlled comparisons, usage tracking and traces.
@@ -30,7 +30,7 @@ checked outcomes, and replayable mistakes under changing public rules.
 
 **Useful work. Limited budgets. Unfamiliar kitchens.**
 
-“Kitchen Rush measures how much a configured model accomplishes through valid actions as
+“ChowBench measures how much a configured model accomplishes through valid actions as
 its resource allowance changes. Every run is a kitchen you can watch and independently
 replay. Recipes and ingredient rules change, so familiar action scripts can fail.”
 
