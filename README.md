@@ -1,4 +1,7 @@
-<img src="assets/chowbench-logo.png" alt="ChowBench" width="360">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/chowbench-logo-dark.svg">
+  <img src="assets/chowbench-logo.png" alt="ChowBench" width="360">
+</picture>
 
 **How complex a job can an AI agent reliably finish, and what does it cost?**
 
@@ -55,7 +58,7 @@ Imagine a carrot that takes 42 seconds to cook. The dish is due at second 116. P
 
 ## Calibration
 
-Each scored level adds four orders. The optional, unscored L0 checks whether a model can execute a simple plan one order at a time. We selected stages 2, 4, 6 and 8 from [Phuc Nguyen’s generator](https://github.com/bassimeledath/chowbench/pull/5) to cover short jobs through sustained scheduling pressure.
+Each scored level adds four orders. The optional, unscored L0 checks whether a model can execute a simple plan one order at a time. We selected stages 2, 4, 6 and 8 from [the kitchen generator](src/chowbench/v4/generator.py) to cover short jobs through sustained scheduling pressure.
 
 | Level | Stage | Orders | Waves × orders | Prep steps per dish | Pickup window | Delivery margin |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
