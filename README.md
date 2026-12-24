@@ -3,45 +3,51 @@
   <img src="assets/chowbench-logo.png" alt="ChowBench" width="360">
 </picture>
 
-**How complex a job can an AI agent reliably finish, and what does it cost?**
+We love playing [*Overcooked*](https://www.team17.com/games/overcooked) and thought it’d be fun to see which LLM would make the best chef. So we built **ChowBench**, a tool-calling benchmark inspired by the game.
 
-ChowBench puts one AI agent in charge of a kitchen. It uses tools to prepare dishes, juggles orders as they arrive and decides what can wait. Serve 15 orders perfectly and miss the 16th by a second, and the whole kitchen fails.
+An LLM runs a kitchen and every action, from chopping a carrot to serving a dish, is a tool call. To win, it has to get every order out on time. Each action takes time in the game, but the clock *pauses* while the model thinks.
 
 [Results](#results) · [Game and rules](#game-and-rules) · [Calibration](#calibration) · [Try it](#try-it) · [Submit results](#submit-results) · [Contribute](#contribute)
 
 [![Four agents playing the same Level 1 kitchen. GPT-6.2 Sol and Claude Opus 5.5 are on top, with Gemini 4 Neon and DeepSeek V4.1 Flash below. Each panel shows the current tool call, orders served and game clock.](assets/chowbench-replay.webp)](https://www.bassimeledath.com/images/blog/chowbench/kitchens.mp4)
 
-*Four models, same Level 1 kitchen. [Watch the full replay (42 seconds)](https://www.bassimeledath.com/images/blog/chowbench/kitchens.mp4).*
+*4 LLMs working on the same kitchen. [Watch the full replay (42 seconds)](https://www.bassimeledath.com/images/blog/chowbench/kitchens.mp4).*
 
 ## Results
 
-We ran **16 models across 960 games**. At each level, every model played the same 15 kitchens once. One missed order ends the game.
+We wanted to see how often each model would win as the kitchens got harder and how much we’d end up paying per win. We gave **16 models** the same 15 kitchens at each of four levels, one attempt each (**960 games**).
+
+- **Win rate** is the percentage of games the model won.
+- **Cost per win** is total API spend on wins *and* losses divided by the number of wins. A dash means the model didn’t win any games at that level.
 
 [![ChowBench results for 16 models across four levels. Opus 5.6 had the highest Level 4 win rate at 53%. DeepSeek V4.1 Flash had the lowest cost per win at every level.](assets/chowbench-results.png)](assets/chowbench-results.png)
 
 [Results CSV with 95% Wilson intervals](docs/chowbench-results.csv) · [Model settings](docs/v4/full-clear-roster.json) · [Replays](ui/buttercup/README.md)
 
-- **Win rate** = games in which every order was served on time ÷ games played.
-- **Cost per win** = total API spend on wins and losses ÷ wins. A dash means the model never won at that level.
+On Level 4, a win with DeepSeek V4.1 Flash cost us about a quarter of what we paid with Claude Opus 5.6. But DeepSeek won just one game. Opus won a little over half.
 
-Read the two together. On Level 4, DeepSeek V4.1 Flash cost 37¢ per win and Claude Opus 5.6 cost $1.49. Flash won 7% of games and Opus won 53%. On Level 2, GPT-6.2 Sol and Gemini 4 Neon both won every game, so the cost difference is easier to interpret. A win cost 83¢ with Sol and 43¢ with Neon.
+On Level 2, GPT-6.2 Sol and Gemini 4 Neon both won every game. We paid almost twice as much per win with Sol. In fact, we spent more on **Sol’s cached input alone** than we did on Neon’s entire Level 2 run.
+
+We dug into the tool calls to figure out why and wrote about it in [*Five Inequalities of Agent Cost*](https://www.bassimeledath.com/blog/five-inequalities-of-agent-cost).
 
 <details>
 <summary>Evaluation settings and limitations</summary>
 
-We requested medium reasoning for 13 models, high for both DeepSeek models, and the provider default for Nemotron. Effort labels vary across providers. Each response could contain up to 65,536 output tokens, including reasoning where applicable. The harness imposed no separate limit on the number of tool calls per response.
+We used medium reasoning for 13 models, high for both DeepSeek models and the default for Nemotron. What counts as “medium” varies by provider. We allowed up to 65,536 output tokens per reply, including reasoning where applicable, with no separate limit on tool calls per reply.
 
-The table includes 378 wins across 23,345 model responses. We counted charges for truncated replies, cache reads and writes, and all losing games. We excluded unscored infrastructure interruptions and reconciled their charges separately. The first missed order ends a game, so a fast failure can be cheap. Cost per win measures observed spend across this workload. It does not predict the cost of retrying a particular kitchen.
+We recorded 378 wins and 23,345 model replies. Costs include cache reads and writes, replies that got cut off and games the model lost. We excluded infrastructure failures and tracked those charges separately.
 
-One win moves the rate by 6.7 percentage points. The [protocol](docs/v4/FULL_CLEAR.md) explains level selection, stopping rules and what the sample can support.
+The game ends on the first missed order, so losing early can be cheap. Since each model played each kitchen once, we don’t know what it would cost to keep retrying the same kitchen until it won.
+
+With 15 games per level, one extra win changes the win rate by 6.7 percentage points. The [evaluation protocol](docs/v4/FULL_CLEAR.md) covers how we picked the levels, when we stopped each game and how we handled interrupted runs.
 
 </details>
 
 ## Game and rules
 
-The agent sees the menu, active orders and deadlines, its four hand slots, the appliances and the game clock. It receives text and tool schemas. Future orders, the level number and the reference solution are hidden.
+The animation above is a replay. The model gets the kitchen state as text, along with the tools it can call. It sees the menu, current orders and deadlines, what it’s holding, what’s cooking and the game clock. It doesn’t see future orders, the level number or our solution.
 
-Imagine a carrot that takes 42 seconds to cook. The dish is due at second 116. Picking up the carrot takes one second, plating takes two and serving takes one. Cooking must start by second **70**. The kitchen can already be lost while every individual tool call still looks valid.
+Say you have 47 seconds left to serve a dish and you’re holding a carrot that takes 42 seconds to cook. The other five seconds go towards putting it on the grill, picking it up, plating and serving. So the carrot has to go on the grill now. You can chop the other ingredients while it cooks.
 
 | Tool | Kitchen time | Effect |
 | --- | ---: | --- |
@@ -54,27 +60,30 @@ Imagine a carrot that takes 42 seconds to cook. The dish is due at second 116. P
 | `discard` | 1 s | Drop a held ingredient or dish. |
 | `wait` | 1–120 s | Advance time. A new order wakes the agent early. |
 
-**The clock pauses during inference.** Only executed actions advance kitchen time. Four hand slots fit the largest recipe. The agent can prepare food only for visible, unmatched orders.
-
-**A batch runs in sequence.** A model may return one or more tool calls in a reply. A new order, a burn, an invalid call or the end of the game cancels the remaining calls. Food becoming ready does not interrupt a batch. Trying to pick it up too early costs three seconds. Burnt food disappears. Either mistake can be recoverable.
-
-**The first missed order ends the game.** A kitchen also stops after 12 consecutive decisions without progress, or when the action or decision count reaches `max(160, 30 × orders)`. Successful waits count as progress.
+- The chef can hold four items at a time, enough for the largest recipe. It can only prep food for orders that have come in and haven’t already been plated.
+- The model can give us several tool calls in one reply. We run them in order. If a new order comes in, something burns or the model makes an invalid move, we cancel the remaining calls and ask the model what to do next. Food becoming ready doesn’t interrupt the sequence.
+- An invalid move, like trying to use an oven that’s already full, costs three seconds. Burnt food disappears. In both cases the model can try again if there’s time.
+- The game ends when the model serves the last order or misses a deadline. We also stop after 12 consecutive decisions without progress, or when either the action count or the decision count reaches `max(160, 30 × orders)`. A successful `wait` counts as progress.
 
 ## Calibration
 
-Each scored level adds four orders. The optional, unscored L0 checks whether a model can execute a simple plan one order at a time. We selected stages 2, 4, 6 and 8 from [the kitchen generator](src/chowbench/v4/generator.py) to cover short jobs through sustained scheduling pressure.
+Each level has its own parameters for generating kitchens. As you go from Level 1 to Level 4, you juggle more orders at once, with tighter deadlines and less room to recover from mistakes.
+
+We picked stages 2, 4, 6 and 8 from [the kitchen generator](src/chowbench/v4/generator.py), adding four orders per level. We also kept an optional, unscored Level 0 that you can win by doing one order at a time.
 
 | Level | Stage | Orders | Waves × orders | Prep steps per dish | Pickup window | Delivery margin |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| L0 · unscored | 1 | 2 | 1 × 2 | 2 | 18 s | 32 s or serial rule |
-| L1 | 2 | 4 | 2 × 2 | 3 | 12 s | 26 s |
-| L2 | 4 | 8 | 4 × 2 | 5 | 6 s | 15 s |
-| L3 | 6 | 12 | 4 × 3 | 5 | 4 s | 10 s |
-| L4 | 8 | 16 | 4 × 4 | 5 | 3 s | 6 s |
+| Level 0 (unscored) | 1 | 2 | 1 × 2 | 2 | 18 s | 32 s or serial rule |
+| Level 1 | 2 | 4 | 2 × 2 | 3 | 12 s | 26 s |
+| Level 2 | 4 | 8 | 4 × 2 | 5 | 6 s | 15 s |
+| Level 3 | 6 | 12 | 4 × 3 | 5 | 4 s | 10 s |
+| Level 4 | 8 | 16 | 4 × 4 | 5 | 3 s | 6 s |
 
-Prep counts chopping and cooking operations. The pickup window runs from ready to burnt. The delivery margin is added to each delivery time in a reference schedule. L0 also allows at least 15 seconds beyond each delivery in a serial solution.
+Chopping and cooking each count as one prep step. The **pickup window** is how long you have to pick up an ingredient once it’s ready, before it burns.
 
-**Can every kitchen be solved?** We checked all 60 scored kitchens. We replayed a valid solution, then verified that a solver using only the information available during play could finish under the final rules. Every kitchen had a solution using one call at a time. Batching is optional. The checks select for kitchens this solver can handle.
+To set deadlines, we first work out a way to serve every order. We add the **delivery margin** to each serving time in that solution. If we served a dish at 110 seconds on Level 4, its deadline would be 116 seconds. On Level 0, we also allow at least 15 seconds beyond each serving time in a solution that handles one order at a time.
+
+**Are all 60 kitchens solvable?** Yes. We replayed each solution and checked that a solver could win using only the information available to the model, one tool call at a time. So you don’t have to batch tool calls to win. This also means we only tested models on kitchens our solver could handle.
 
 <details>
 <summary>How the generator scales difficulty and what it guarantees</summary>
@@ -88,19 +97,24 @@ Time pressure       P = (j − 1) / (j + 1.6)
 Appliance scarcity  R = 0.88 × (j − 1) / (j + 2)
 ```
 
-The two pressures rise smoothly and map to discrete times and appliance counts. Each ingredient takes one second to collect. Each prep step takes two seconds of chef time (a chop or a start and a pickup). Plating and serving take three seconds. With 2–4 ingredients per dish, the bounds on mandatory work are **18–22, 44–52, 120–136, 180–204 and 240–272 seconds** from L0 to L4.
+Both pressure values increase smoothly. The generator converts them to whole seconds and appliance counts.
 
-These ranges never overlap. More hands-on work is guaranteed. A particular model’s failure rate need not increase at every step. Menus, capacities and orders can change across levels.
+Each ingredient takes a second to collect. Each prep step takes two seconds of the chef’s time, either chopping or starting and picking up a cooked item. Plating and serving take another three seconds per dish.
+
+With 2–4 ingredients per dish, that works out to **18–22, 44–52, 120–136, 180–204 and 240–272 seconds** of required work for Levels 0 through 4, respectively. We’ve excluded time spent waiting.
+
+Those ranges don’t overlap, so every kitchen at the next level requires more hands-on work. That doesn’t guarantee a lower win rate for every model at every level. The menu, orders and available appliances can all change too.
 
 </details>
 
 ## Try it
 
-Generate and verify one L1 kitchen locally from the repository root. This uses Python 3.12 and the local solver. No API key or model call is needed.
+You can generate a Level 1 kitchen and check that it’s solvable without making any API calls. Run this from the repository root with Python 3.12.
 
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
+python -m pip install --upgrade pip
 python -m pip install -e '.[v4]' 'ortools==9.15.6755'
 PYTHONPATH=scripts python - <<'PY'
 from chowbench.v4.generator import generate_level_kitchen
@@ -114,22 +128,24 @@ print(f"{level} verified: {len(kitchen.orders)} orders")
 PY
 ```
 
-Expected output is `L1 verified: 4 orders`. Change `level` to `L0`, `L2`, `L3` or `L4` to try another workload.
+You should see `L1 verified: 4 orders`. Change `level` to `L0`, `L2`, `L3` or `L4` to try a different level.
 
-For a larger offline rehearsal, see the [full-clear harness](docs/v4/FULL_CLEAR.md#offline-commands). To test changes, install `pytest` and run `python -m pytest -q tests/test_v4_full_clear.py`. The `chowbench` CLI runs the earlier v1 benchmark.
+You can also [try the full evaluation offline](docs/v4/FULL_CLEAR.md#offline-commands) or [run it with a model](docs/v4/FULL_CLEAR.md#independent-runs). The `chowbench` CLI still runs the earlier v1 benchmark.
 
 ## Submit results
 
-[Open a results issue](https://github.com/bassimeledath/chowbench/issues/new) or a pull request for manual review. Include the following so another person can check the run.
+If you’ve run ChowBench, [open an issue](https://github.com/bassimeledath/chowbench/issues/new) or a pull request. We review submissions manually. Here’s what we need to check your results.
 
 1. Give the model ID, provider, reasoning setting, code revision, protocol ID and kitchen IDs or seeds.
 2. Report attempts, completions, total spend, exclusions and both metrics **for each level**. Include failed attempts in spend and state how caching was billed.
 3. Link replayable, redacted tool calls, outcomes and usage records. Remove credentials, private model text and account identifiers.
 
-Label changes to prompts, batching, budgets, tools or retry policies as custom runs. A new sample of kitchens is a separate evaluation. Automated v4 leaderboard submission is not available.
+If you changed the prompt, batching rules, budget, tools or retry policy, label it as a custom run. If you generated a new set of kitchens, report those results separately.
 
 ## Contribute
 
-[Report a bug](https://github.com/bassimeledath/chowbench/issues/new) with a minimal seed and tool sequence, or open a pull request with an offline regression test. Flag changes that alter a kitchen, clock, prompt or scoring rule so reviewers can tell which results remain comparable.
+[Found a bug?](https://github.com/bassimeledath/chowbench/issues/new) Share the seed and the shortest sequence of tool calls that reproduces it. If you’re opening a pull request, include an offline regression test and mention any changes to the kitchens, clock, prompt or scoring rules so we know which results we can still compare.
+
+To run the tests, install `pytest` and run `python -m pytest -q tests/test_v4_full_clear.py`.
 
 [Cite ChowBench](CITATION.cff) · [Apache 2.0](LICENSE) · [Archived v1](README.v1.md) · [Archived v2](README.v2.md) · [Full-clear protocol](docs/v4/FULL_CLEAR.md)
