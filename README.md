@@ -9,6 +9,10 @@ ChowBench puts one AI agent in charge of a kitchen. It uses tools to prepare dis
 
 [Results](#results) · [Game and rules](#game-and-rules) · [Calibration](#calibration) · [Try it](#try-it) · [Submit results](#submit-results) · [Contribute](#contribute)
 
+[![Four agents playing the same Level 1 kitchen. GPT-6.2 Sol and Claude Opus 5.5 are on top, with Gemini 4 Neon and DeepSeek V4.1 Flash below. Each panel shows the current tool call, orders served and game clock.](assets/chowbench-replay.webp)](https://www.bassimeledath.com/images/blog/chowbench/kitchens.mp4)
+
+*Four models, same Level 1 kitchen. [Watch the full replay (42 seconds)](https://www.bassimeledath.com/images/blog/chowbench/kitchens.mp4).*
+
 ## Results
 
 We ran **16 models across 960 games**. At each level, every model played the same 15 kitchens once. One missed order ends the game.
