@@ -109,28 +109,24 @@ Those ranges don’t overlap, so every kitchen at the next level requires more h
 
 ## Try it
 
-You can generate a Level 1 kitchen and check that it’s solvable without making any API calls. Run this from the repository root with Python 3.12.
+You can watch a model play a Level 1 kitchen with one command. You’ll need Python 3.12 and an [OpenRouter API key](https://openrouter.ai/settings/keys). Run this from the repository root.
 
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -e '.[v4]' 'ortools==9.15.6755'
-PYTHONPATH=scripts python - <<'PY'
-from chowbench.v4.generator import generate_level_kitchen
-from chowbench.v4.schema import CLEAR_LEVELS, CLEAR_VERSION
-from full_clear_campaign import check_kitchen
-
-level = "L1"
-kitchen, solution = generate_level_kitchen(CLEAR_LEVELS[level], 42, config_version=CLEAR_VERSION)
-check_kitchen(kitchen, solution, level)
-print(f"{level} verified: {len(kitchen.orders)} orders")
-PY
+export OPENROUTER_API_KEY=your-key
+chowbench play --model deepseek-v4.1-flash --level 1
 ```
 
-You should see `L1 verified: 4 orders`. Change `level` to `L0`, `L2`, `L3` or `L4` to try a different level.
+You’ll see each reply as it comes in, then whether the model won, how many orders it served and what it cost. When we tried it, DeepSeek won and the game cost less than a cent.
 
-You can also [try the full evaluation offline](docs/v4/FULL_CLEAR.md#offline-commands) or [run it with a model](docs/v4/FULL_CLEAR.md#independent-runs). The `chowbench` CLI still runs the earlier v1 benchmark.
+You can use any of the [16 models we tested](docs/v4/full-clear-roster.json), go up to `--level 4` or change the kitchen with `--seed`. By default it won’t spend more than $1 on a game. Pricier models need a higher limit, so for Opus you’d add `--model opus-5.6 --max-cost 5`.
+
+It uses the same prompt, tools and model settings as our runs, but one game won’t tell you much about how good a model is. To compare models, [run the full evaluation](docs/v4/FULL_CLEAR.md#independent-runs). You can also [try it offline](docs/v4/FULL_CLEAR.md#offline-commands) without an API key.
+
+The other `chowbench` commands still run the earlier v1 benchmark.
 
 ## Submit results
 
@@ -146,6 +142,6 @@ If you changed the prompt, batching rules, budget, tools or retry policy, label 
 
 [Found a bug?](https://github.com/bassimeledath/chowbench/issues/new) Share the seed and the shortest sequence of tool calls that reproduces it. If you’re opening a pull request, include an offline regression test and mention any changes to the kitchens, clock, prompt or scoring rules so we know which results we can still compare.
 
-To run the tests, install `pytest` and run `python -m pytest -q tests/test_v4_full_clear.py`.
+To run the tests, install `pytest` and run `python -m pytest -q tests/test_v4_full_clear.py tests/test_play.py`.
 
 [Cite ChowBench](CITATION.cff) · [Apache 2.0](LICENSE) · [Archived v1](README.v1.md) · [Archived v2](README.v2.md) · [Full-clear protocol](docs/v4/FULL_CLEAR.md)

@@ -1,5 +1,9 @@
 """Command-line interface.
 
+    chowbench play  --model deepseek-v4.1-flash --level 1   # one game under the current rules
+
+The other commands run the archived v1 benchmark:
+
     chowbench run   --baseline random --seed 0 --tier easy
     chowbench run   --model openai:gpt-4.1 --seed 0 --tier easy --track rp   # needs providers extra + keys
     chowbench bench --baseline random --tier easy --seeds 20 --trials 4 --track rp
@@ -200,25 +204,39 @@ def _add_policy_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--json", action="store_true")
 
 
+def _cmd_play(args: argparse.Namespace) -> int:
+    from .play import play, report
+
+    return report(play(args.model, f"L{args.level}", args.seed, args.max_cost))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="chowbench", description="ChowBench benchmark CLI")
     parser.add_argument("--version", action="version", version=f"chowbench {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    run = sub.add_parser("run", help="play one episode")
+    play = sub.add_parser("play", help="play one kitchen with a model under the current rules")
+    play.add_argument("--model", default="deepseek-v4.1-flash",
+                      help="a model from docs/v4/full-clear-roster.json, or part of its name")
+    play.add_argument("--level", type=int, choices=range(5), default=1)
+    play.add_argument("--seed", type=int, default=42)
+    play.add_argument("--max-cost", type=float, default=1.0, help="spending limit in USD (default 1)")
+    play.set_defaults(func=_cmd_play)
+
+    run = sub.add_parser("run", help="v1: play one episode")
     _add_policy_args(run)
     run.add_argument("--seed", type=int, default=0)
     run.add_argument("--out", type=str, default=None, help="write trajectory JSONL here")
     run.set_defaults(func=_cmd_run)
 
-    bench = sub.add_parser("bench", help="multi-seed x trial run with aggregate metrics + the KR headline")
+    bench = sub.add_parser("bench", help="v1: multi-seed x trial run with aggregate metrics + the KR headline")
     _add_policy_args(bench)
     bench.add_argument("--seeds", type=int, default=20, help="number of seeds")
     bench.add_argument("--start", type=int, default=0, help="first seed")
     bench.add_argument("--trials", type=int, default=config.PASS_K)
     bench.set_defaults(func=_cmd_bench)
 
-    replay = sub.add_parser("replay", help="export a self-contained replay JSON for the UI")
+    replay = sub.add_parser("replay", help="v1: export a self-contained replay JSON for the UI")
     _add_policy_args(replay)
     replay.add_argument("--seed", type=int, default=0)
     replay.add_argument("--oracle", action="store_true",
@@ -227,13 +245,13 @@ def main(argv: list[str] | None = None) -> int:
                         help="output path (default ui/replays/<tier>_seed<seed>.json)")
     replay.set_defaults(func=_cmd_replay)
 
-    seeds = sub.add_parser("seeds", help="preview generated instances")
+    seeds = sub.add_parser("seeds", help="v1: preview generated instances")
     seeds.add_argument("--tier", choices=sorted(config.TIERS), default="easy")
     seeds.add_argument("--start", type=int, default=0)
     seeds.add_argument("--count", type=int, default=5)
     seeds.set_defaults(func=_cmd_seeds)
 
-    cal = sub.add_parser("calibrate", help="sweep the EDF reference at injected latencies (KR shape)")
+    cal = sub.add_parser("calibrate", help="v1: sweep the EDF reference at injected latencies (KR shape)")
     cal.add_argument("--tier", choices=sorted(config.TIERS), default="easy")
     cal.add_argument("--start", type=int, default=0)
     cal.add_argument("--seeds", type=int, default=12)

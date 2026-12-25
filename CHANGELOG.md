@@ -10,6 +10,7 @@ leaderboard generation. See [docs/RULES.md](docs/RULES.md).
 
 - Publish ChowBench results for 16 models across 960 games, with win rate and cost per win by level.
 - Add the full-clear runner with unrestricted sequential tool calls and a 65,536-token reply budget.
+- Add `chowbench play` to try one kitchen with a model under the scored rules.
 - Include offline Buttercup replays and retain the legacy Python import path.
 
 ### Added — gemini-3.5-flash reasoning-off (2026-07-03)
